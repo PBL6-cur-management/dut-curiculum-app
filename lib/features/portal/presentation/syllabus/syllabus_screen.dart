@@ -18,6 +18,7 @@ import '../components/portal_section_header.dart';
 import '../components/portal_state_panel.dart';
 import '../components/syllabus_header.dart';
 import '../components/week_list.dart';
+import '../components/syllabus_content.dart';
 import 'syllabus_cubit.dart';
 import 'syllabus_state.dart';
 
@@ -61,7 +62,7 @@ class SyllabusScreen extends StatelessWidget {
                   rows: [
                     for (final item in data.assessments)
                       (
-                        component: '${item.code} · ${item.name}',
+                        component: item.name,
                         form: item.form ?? strings.notProvided,
                         weight: strings.percentValue(
                           formatDecimal(item.weight),
@@ -77,17 +78,6 @@ class SyllabusScreen extends StatelessWidget {
                     HtmlSection(
                       title: strings.assessmentMethods,
                       html: data.assessmentMethods!,
-                    ),
-                  ],
-                ),
-              if (data.courseDescription?.trim().isNotEmpty ?? false)
-                PortalDisclosure(
-                  key: const PageStorageKey('course-description'),
-                  title: strings.courseDescription,
-                  children: [
-                    HtmlSection(
-                      title: strings.courseDescription,
-                      html: data.courseDescription!,
                     ),
                   ],
                 ),
@@ -141,6 +131,24 @@ class SyllabusScreen extends StatelessWidget {
                     ),
                 ],
               ),
+              for (final section in [
+                (id: 'course-description', title: strings.courseDescription, content: data.courseDescription),
+                (id: 'objectives', title: strings.objectives, content: data.objectives),
+                (id: 'student-duties', title: strings.studentDuties, content: data.studentDuties),
+                (id: 'teaching-methods', title: strings.teachingMethods, content: data.teachingMethods),
+                (id: 'time-allocation', title: strings.timeAllocation, content: data.timeAllocation),
+                (id: 'lecturers', title: strings.lecturers, content: data.lecturers),
+                (id: 'primary-references', title: strings.primaryReferences, content: data.primaryReferences),
+                (id: 'references', title: strings.references, content: data.references),
+                (id: 'academic-ethics', title: strings.academicEthics, content: data.academicEthics),
+                (id: 'other-content', title: strings.otherContent, content: data.otherContent),
+              ])
+                if (hasSyllabusContent(section.content))
+                  PortalDisclosure(
+                    key: PageStorageKey(section.id),
+                    title: section.title,
+                    children: [SyllabusContent(content: section.content!)],
+                  ),
             ],
           );
         },

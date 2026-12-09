@@ -20,6 +20,9 @@ class PortalCourseDto {
     required this.score4,
     required this.letterGrade,
     required this.hasSyllabus,
+    this.trackId,
+    this.trackCode,
+    this.trackName,
   });
 
   factory PortalCourseDto.fromJson(Map<String, dynamic> json) =>
@@ -38,6 +41,9 @@ class PortalCourseDto {
   final String? score4;
   final String? letterGrade;
   final bool hasSyllabus;
+  final String? trackId;
+  final String? trackCode;
+  final String? trackName;
 
   Map<String, dynamic> toJson() => _$PortalCourseDtoToJson(this);
 
@@ -55,5 +61,8 @@ class PortalCourseDto {
     score4: score4,
     letterGrade: letterGrade,
     hasSyllabus: hasSyllabus,
+    trackId: trackId,
+    trackCode: trackCode,
+    trackName: trackName,
   );
 }

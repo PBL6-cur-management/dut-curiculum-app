@@ -25,6 +25,9 @@ PortalCourseDto _$PortalCourseDtoFromJson(Map<String, dynamic> json) =>
         score4: $checkedConvert('score4', (v) => v as String?),
         letterGrade: $checkedConvert('letterGrade', (v) => v as String?),
         hasSyllabus: $checkedConvert('hasSyllabus', (v) => v as bool),
+        trackId: $checkedConvert('trackId', (v) => v as String?),
+        trackCode: $checkedConvert('trackCode', (v) => v as String?),
+        trackName: $checkedConvert('trackName', (v) => v as String?),
       );
       return val;
     });
@@ -44,4 +47,7 @@ Map<String, dynamic> _$PortalCourseDtoToJson(PortalCourseDto instance) =>
       'score4': instance.score4,
       'letterGrade': instance.letterGrade,
       'hasSyllabus': instance.hasSyllabus,
+      'trackId': instance.trackId,
+      'trackCode': instance.trackCode,
+      'trackName': instance.trackName,
     };

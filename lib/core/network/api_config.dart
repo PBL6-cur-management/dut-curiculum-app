@@ -1,5 +1,8 @@
 abstract final class ApiConfig {
-  static const baseUrl = String.fromEnvironment('API_BASE_URL');
+  static const baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://ctdt.oguri-lab.io.vn/api',
+  );
   static const csrfHeader = 'x-requested-with';
   static const csrfValue = 'XMLHttpRequest';
   static const connectTimeout = Duration(seconds: 15);

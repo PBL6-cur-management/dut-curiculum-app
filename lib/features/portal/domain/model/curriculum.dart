@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'curriculum_term.dart';
+import 'curriculum_track.dart';
 
 class Curriculum extends Equatable {
   const Curriculum({
@@ -8,6 +9,8 @@ class Curriculum extends Equatable {
     required this.decisionNumber,
     required this.totalCredits,
     required this.terms,
+    this.tracks = const [],
+    this.enrolledTrackId,
   });
 
   final String programName;
@@ -15,6 +18,8 @@ class Curriculum extends Equatable {
   final String? decisionNumber;
   final String totalCredits;
   final List<CurriculumTerm> terms;
+  final List<CurriculumTrack> tracks;
+  final String? enrolledTrackId;
 
   @override
   List<Object?> get props => [
@@ -23,5 +28,7 @@ class Curriculum extends Equatable {
     decisionNumber,
     totalCredits,
     terms,
+    tracks,
+    enrolledTrackId,
   ];
 }

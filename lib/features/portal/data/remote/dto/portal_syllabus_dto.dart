@@ -25,6 +25,12 @@ class PortalSyllabusDto {
     required this.weeks,
     required this.assessments,
     required this.attachments,
+    this.primaryReferences,
+    this.academicEthics,
+    this.otherContent,
+    this.studentDuties,
+    this.timeAllocation,
+    this.lecturers,
   });
 
   factory PortalSyllabusDto.fromJson(Map<String, dynamic> json) =>
@@ -40,6 +46,12 @@ class PortalSyllabusDto {
   final String? teachingMethods;
   final String? assessmentMethods;
   final String? references;
+  final String? primaryReferences;
+  final String? academicEthics;
+  final String? otherContent;
+  final String? studentDuties;
+  final Object? timeAllocation;
+  final Object? lecturers;
   final List<PortalCloDto> clos;
   final List<PortalWeekDto> weeks;
   final List<PortalAssessmentDto> assessments;
@@ -58,6 +70,12 @@ class PortalSyllabusDto {
     teachingMethods: teachingMethods,
     assessmentMethods: assessmentMethods,
     references: references,
+    primaryReferences: primaryReferences,
+    academicEthics: academicEthics,
+    otherContent: otherContent,
+    studentDuties: studentDuties,
+    timeAllocation: timeAllocation,
+    lecturers: lecturers,
     clos: List.unmodifiable(clos.map((item) => item.toDomain())),
     weeks: List.unmodifiable(weeks.map((item) => item.toDomain())),
     assessments: List.unmodifiable(assessments.map((item) => item.toDomain())),

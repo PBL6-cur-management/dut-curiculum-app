@@ -8,6 +8,7 @@ import '../../../../common/utils/decimal_format.dart';
 import '../../domain/model/course_state.dart';
 import '../../domain/model/curriculum_course.dart';
 import '../components/portal_stat_row.dart';
+import '../components/portal_labels.dart';
 import 'curriculum_cubit.dart';
 import 'curriculum_state.dart';
 
@@ -32,6 +33,20 @@ class CourseDetailsPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Divider(height: AppDimens.portalSpaceLg * 2),
+              if (course.blockSymbol != null)
+                Text(knowledgeBlockLabel(course.blockSymbol, strings), style: _meta),
+              if (course.trackId != null || course.trackName != null)
+                Text(
+                  strings.fieldValue(
+                    strings.track,
+                    course.trackName ??
+                        state.data?.tracks
+                            .where((track) => track.id == course.trackId)
+                            .firstOrNull?.name ??
+                        strings.notProvided,
+                  ),
+                  style: _meta,
+                ),
               PortalStatRow(
                 stats: [
                   (label: strings.scoreTenLabel, value: value(course.score10)),

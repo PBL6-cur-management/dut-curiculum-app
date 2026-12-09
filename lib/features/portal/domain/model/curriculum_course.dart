@@ -16,6 +16,9 @@ class CurriculumCourse extends Equatable {
     required this.score4,
     required this.letterGrade,
     required this.hasSyllabus,
+    this.trackId,
+    this.trackCode,
+    this.trackName,
   });
 
   final String itemId;
@@ -31,6 +34,9 @@ class CurriculumCourse extends Equatable {
   final String? score4;
   final String? letterGrade;
   final bool hasSyllabus;
+  final String? trackId;
+  final String? trackCode;
+  final String? trackName;
 
   @override
   List<Object?> get props => [
@@ -47,5 +53,8 @@ class CurriculumCourse extends Equatable {
     score4,
     letterGrade,
     hasSyllabus,
+    trackId,
+    trackCode,
+    trackName,
   ];
 }

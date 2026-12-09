@@ -6,6 +6,9 @@ analyzer:
     - "**/*.config.dart"
     - "lib/generated/**"
     - "lib/l10n/app_localizations*.dart"
+    - build/**
+    - android/**
+    - ios/**
 
 linter:
   rules:

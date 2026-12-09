@@ -9,7 +9,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appTitle => 'dDUT CTĐT';
+  String get appTitle => 'dDUT - CTĐT';
 
   @override
   String get wordmark => 'dDUT';
@@ -92,7 +92,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get userCode => 'Mã';
 
   @override
-  String get email => 'Email';
+  String get email => 'Thư điện tử';
 
   @override
   String get roles => 'Vai trò';
@@ -222,8 +222,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get missingApiBaseUrl =>
-      'Thiếu API_BASE_URL: chạy với --dart-define-from-file=.env';
+  String get missingApiBaseUrl => 'Địa chỉ máy chủ chưa được cấu hình.';
 
   @override
   String get noStudentLinked =>
@@ -741,13 +740,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get phoneNumber => 'Số điện thoại';
 
   @override
-  String get personalEmail => 'Email cá nhân';
+  String get personalEmail => 'Thư điện tử cá nhân';
 
   @override
   String get programShort => 'CTĐT';
 
   @override
-  String get office365Account => 'TK Office365';
+  String get office365Account => 'Tài khoản Microsoft 365';
 
   @override
   String get noValue => 'Không có';
@@ -791,4 +790,89 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get syllabusShort => 'Đề cương';
+
+  @override
+  String get startupError =>
+      'Không thể khởi động ứng dụng. Vui lòng đóng ứng dụng rồi thử lại.';
+
+  @override
+  String get primaryReferences => 'Giáo trình và tài liệu chính';
+
+  @override
+  String get academicEthics => 'Liêm chính học thuật';
+
+  @override
+  String get otherContent => 'Nội dung khác';
+
+  @override
+  String get studentDuties => 'Nhiệm vụ của sinh viên';
+
+  @override
+  String get timeAllocation => 'Phân bổ thời lượng';
+
+  @override
+  String get lecturers => 'Giảng viên';
+
+  @override
+  String get track => 'Chuyên ngành';
+
+  @override
+  String get allTracks => 'Tất cả chuyên ngành';
+
+  @override
+  String get enrolledTrack => 'Chuyên ngành đang theo học';
+
+  @override
+  String get lowGpa => 'Điểm trung bình tích lũy chưa đạt';
+
+  @override
+  String get gpa => 'Điểm trung bình tích lũy';
+
+  @override
+  String get trackNotSelected => 'Chưa chọn chuyên ngành';
+
+  @override
+  String get blockGeneral => 'Giáo dục đại cương';
+
+  @override
+  String get blockFoundation => 'Cơ sở ngành';
+
+  @override
+  String get blockSpecialized => 'Chuyên ngành';
+
+  @override
+  String get blockElective => 'Tự chọn';
+
+  @override
+  String get blockInternship => 'Thực tập';
+
+  @override
+  String get blockThesis => 'Đồ án tốt nghiệp';
+
+  @override
+  String get blockCommon => 'Kiến thức chung';
+
+  @override
+  String get blockOther => 'Khối kiến thức khác';
+
+  @override
+  String get theoryHours => 'Lý thuyết';
+
+  @override
+  String get practiceHours => 'Thực hành';
+
+  @override
+  String get selfStudyHours => 'Tự học';
+
+  @override
+  String get totalHours => 'Tổng số giờ';
+
+  @override
+  String get lecturerName => 'Họ tên giảng viên';
+
+  @override
+  String get department => 'Đơn vị';
+
+  @override
+  String get contact => 'Thông tin liên hệ';
 }

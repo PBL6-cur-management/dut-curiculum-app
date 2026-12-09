@@ -6,6 +6,7 @@ import '../../../../common/theme/app_dimens.dart';
 import '../../domain/model/graduation_result.dart';
 import '../components/elective_group_row.dart';
 import '../components/knowledge_block_row.dart';
+import '../components/portal_labels.dart';
 
 class CreditBreakdown extends StatelessWidget {
   const CreditBreakdown({super.key, required this.result});
@@ -51,7 +52,7 @@ class CreditBreakdown extends StatelessWidget {
         for (final (index, block) in blocks.indexed) ...[
           if (index > 0) const Divider(height: AppDimens.portalDividerWidth),
           KnowledgeBlockRow(
-            title: block.blockName ?? block.blockSymbol!,
+            title: block.blockName ?? knowledgeBlockLabel(block.blockSymbol, strings),
             earned: block.earnedCredits,
             compulsory: block.compulsoryCredits,
             elective: block.electiveCredits,

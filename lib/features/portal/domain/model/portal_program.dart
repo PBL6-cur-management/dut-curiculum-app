@@ -9,6 +9,10 @@ class PortalProgram extends Equatable {
     required this.enrollmentType,
     required this.versionNumber,
     required this.decisionNumber,
+    this.trackId,
+    this.trackCode,
+    this.trackName,
+    this.enrolledTrackId,
   });
 
   final String programId;
@@ -17,6 +21,10 @@ class PortalProgram extends Equatable {
   final EnrollmentType enrollmentType;
   final String? versionNumber;
   final String? decisionNumber;
+  final String? trackId;
+  final String? trackCode;
+  final String? trackName;
+  final String? enrolledTrackId;
 
   @override
   List<Object?> get props => [
@@ -26,5 +34,9 @@ class PortalProgram extends Equatable {
     enrollmentType,
     versionNumber,
     decisionNumber,
+    trackId,
+    trackCode,
+    trackName,
+    enrolledTrackId,
   ];
 }

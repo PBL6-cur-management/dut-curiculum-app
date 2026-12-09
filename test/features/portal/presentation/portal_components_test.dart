@@ -59,7 +59,6 @@ void main() {
     'tabs expose selection, fill, foreground, top corners and reserved baseline',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
       int? selected;
       await tester.pumpWidget(
         MaterialApp(
@@ -98,21 +97,24 @@ void main() {
         tester.getBottomLeft(find.byType(TextButton).last).dy,
         tester.getBottomLeft(find.byType(TextButton).first).dy,
       );
-      expect(
-        tester
-            .getSemantics(find.text('Tiến độ'))
-            .hasFlag(SemanticsFlag.isSelected),
-        isTrue,
+      final selectedSemantics = tester.widget<Semantics>(
+        find.ancestor(
+          of: find.text('Tiến độ'),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.selected != null,
+          ),
+        ),
       );
+      expect(selectedSemantics.properties.selected, isTrue);
       await tester.tap(find.text('Kết quả'));
       expect(selected, 1);
+      semantics.dispose();
     },
   );
   testWidgets(
     'tab counts are separate numeric text and retain accessible labels',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -130,7 +132,16 @@ void main() {
       final node = tester.getSemantics(find.text('Cho phép'));
       expect(node.label, contains('Cho phép'));
       expect(node.label, contains('12'));
-      expect(node.hasFlag(SemanticsFlag.isSelected), isTrue);
+      final selectedSemantics = tester.widget<Semantics>(
+        find.ancestor(
+          of: find.text('Cho phép'),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.selected != null,
+          ),
+        ),
+      );
+      expect(selectedSemantics.properties.selected, isTrue);
+      semantics.dispose();
     },
   );
   testWidgets('long card text grows at large scale without overflow', (

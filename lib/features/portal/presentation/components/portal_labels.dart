@@ -11,6 +11,18 @@ import '../../domain/model/result_status.dart';
 import '../../domain/model/shortfall_category.dart';
 import '../../domain/model/student_status.dart';
 
+String knowledgeBlockLabel(String? symbol, AppLocalizations strings) =>
+    switch (symbol?.trim().toUpperCase()) {
+      'GDDC' => strings.blockGeneral,
+      'CSN' => strings.blockFoundation,
+      'CN' => strings.blockSpecialized,
+      'TC' => strings.blockElective,
+      'TT' => strings.blockInternship,
+      'DATN' => strings.blockThesis,
+      'KTC' => strings.blockCommon,
+      _ => strings.blockOther,
+    };
+
 extension CourseStatePresentation on CourseState {
   ({String label, Color color}) tag(AppLocalizations strings) => switch (this) {
     CourseState.passed => (
@@ -118,5 +130,7 @@ extension ShortfallPresentation on ShortfallCategory {
     ShortfallCategory.electiveGroup => strings.electiveGroups,
     ShortfallCategory.conditionalCourse => strings.conditionalCourses,
     ShortfallCategory.totalCredits => strings.totalCredits,
+    ShortfallCategory.gpa => strings.gpa,
+    ShortfallCategory.track => strings.track,
   };
 }

@@ -161,7 +161,7 @@ void main() {
     final strings = await loadStrings();
     expect(find.text(strings.portalNoFilterMatches), findsOneWidget);
     await tester.tap(find.text(strings.portalClearFilter));
-    verify(() => cubit.setFilter(null)).called(1);
+    verify(() => cubit.clearFilters()).called(1);
   });
   testWidgets('null scores stay unknown and evidence failure offers retry', (
     tester,

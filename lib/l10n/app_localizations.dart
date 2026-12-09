@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -97,7 +94,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In vi, this message translates to:
-  /// **'dDUT CTĐT'**
+  /// **'dDUT - CTĐT'**
   String get appTitle;
 
   /// No description provided for @wordmark.
@@ -259,7 +256,7 @@ abstract class AppLocalizations {
   /// No description provided for @email.
   ///
   /// In vi, this message translates to:
-  /// **'Email'**
+  /// **'Thư điện tử'**
   String get email;
 
   /// No description provided for @roles.
@@ -505,7 +502,7 @@ abstract class AppLocalizations {
   /// No description provided for @missingApiBaseUrl.
   ///
   /// In vi, this message translates to:
-  /// **'Thiếu API_BASE_URL: chạy với --dart-define-from-file=.env'**
+  /// **'Địa chỉ máy chủ chưa được cấu hình.'**
   String get missingApiBaseUrl;
 
   /// No description provided for @noStudentLinked.
@@ -1405,7 +1402,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalEmail.
   ///
   /// In vi, this message translates to:
-  /// **'Email cá nhân'**
+  /// **'Thư điện tử cá nhân'**
   String get personalEmail;
 
   /// No description provided for @programShort.
@@ -1417,7 +1414,7 @@ abstract class AppLocalizations {
   /// No description provided for @office365Account.
   ///
   /// In vi, this message translates to:
-  /// **'TK Office365'**
+  /// **'Tài khoản Microsoft 365'**
   String get office365Account;
 
   /// No description provided for @noValue.
@@ -1485,6 +1482,174 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đề cương'**
   String get syllabusShort;
+
+  /// No description provided for @startupError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể khởi động ứng dụng. Vui lòng đóng ứng dụng rồi thử lại.'**
+  String get startupError;
+
+  /// No description provided for @primaryReferences.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo trình và tài liệu chính'**
+  String get primaryReferences;
+
+  /// No description provided for @academicEthics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liêm chính học thuật'**
+  String get academicEthics;
+
+  /// No description provided for @otherContent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung khác'**
+  String get otherContent;
+
+  /// No description provided for @studentDuties.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiệm vụ của sinh viên'**
+  String get studentDuties;
+
+  /// No description provided for @timeAllocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân bổ thời lượng'**
+  String get timeAllocation;
+
+  /// No description provided for @lecturers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảng viên'**
+  String get lecturers;
+
+  /// No description provided for @track.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyên ngành'**
+  String get track;
+
+  /// No description provided for @allTracks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả chuyên ngành'**
+  String get allTracks;
+
+  /// No description provided for @enrolledTrack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyên ngành đang theo học'**
+  String get enrolledTrack;
+
+  /// No description provided for @lowGpa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm trung bình tích lũy chưa đạt'**
+  String get lowGpa;
+
+  /// No description provided for @gpa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm trung bình tích lũy'**
+  String get gpa;
+
+  /// No description provided for @trackNotSelected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn chuyên ngành'**
+  String get trackNotSelected;
+
+  /// No description provided for @blockGeneral.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo dục đại cương'**
+  String get blockGeneral;
+
+  /// No description provided for @blockFoundation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ sở ngành'**
+  String get blockFoundation;
+
+  /// No description provided for @blockSpecialized.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyên ngành'**
+  String get blockSpecialized;
+
+  /// No description provided for @blockElective.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự chọn'**
+  String get blockElective;
+
+  /// No description provided for @blockInternship.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực tập'**
+  String get blockInternship;
+
+  /// No description provided for @blockThesis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồ án tốt nghiệp'**
+  String get blockThesis;
+
+  /// No description provided for @blockCommon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiến thức chung'**
+  String get blockCommon;
+
+  /// No description provided for @blockOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khối kiến thức khác'**
+  String get blockOther;
+
+  /// No description provided for @theoryHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý thuyết'**
+  String get theoryHours;
+
+  /// No description provided for @practiceHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực hành'**
+  String get practiceHours;
+
+  /// No description provided for @selfStudyHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự học'**
+  String get selfStudyHours;
+
+  /// No description provided for @totalHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng số giờ'**
+  String get totalHours;
+
+  /// No description provided for @lecturerName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ tên giảng viên'**
+  String get lecturerName;
+
+  /// No description provided for @department.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị'**
+  String get department;
+
+  /// No description provided for @contact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin liên hệ'**
+  String get contact;
 }
 
 class _AppLocalizationsDelegate

@@ -21,7 +21,13 @@ class CurriculumCubit extends Cubit<CurriculumState> {
     try {
       final data = await _portal.curriculum(context);
       if (!isClosed && revision == _revision) {
-        emit(CurriculumState(isLoading: false, data: data));
+        emit(CurriculumState(
+          isLoading: false,
+          data: data,
+          trackId: data.tracks.any((track) => track.id == data.enrolledTrackId)
+              ? data.enrolledTrackId
+              : null,
+        ));
       }
     } catch (error) {
       if (!isClosed && revision == _revision) {
@@ -70,4 +76,10 @@ class CurriculumCubit extends Cubit<CurriculumState> {
 
   void setFilter(CourseState? filter) =>
       emit(state.copyWith(filter: filter, clearFilter: filter == null));
+
+  void setTrack(String? id) =>
+      emit(state.copyWith(trackId: id, clearTrack: id == null));
+
+  void clearFilters() =>
+      emit(state.copyWith(clearTrack: true, clearFilter: true));
 }

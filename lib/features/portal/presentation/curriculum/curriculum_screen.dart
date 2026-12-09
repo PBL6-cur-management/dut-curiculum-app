@@ -53,6 +53,23 @@ class CurriculumScreen extends StatelessWidget {
                 total: data.totalCredits,
               ),
               const SizedBox(height: AppDimens.portalSpaceMd),
+              if (data.tracks.isNotEmpty) ...[
+                PortalSectionHeader(title: strings.track),
+                CourseFilterBar(
+                  items: [
+                    (id: null, label: strings.allTracks),
+                    for (final track in data.tracks)
+                      (id: track.id, label: track.name),
+                  ],
+                  selectedId: state.trackId,
+                  onSelected: context.read<CurriculumCubit>().setTrack,
+                ),
+                if (data.tracks
+                    .where((track) => track.id == data.enrolledTrackId)
+                    .firstOrNull case final enrolled?)
+                  Text(strings.fieldValue(strings.enrolledTrack, enrolled.name)),
+                const SizedBox(height: AppDimens.portalSpaceMd),
+              ],
               CourseFilterBar(
                 items: [
                   (
@@ -83,7 +100,7 @@ class CurriculumScreen extends StatelessWidget {
                 PortalStatePanel(message: strings.portalNoFilterMatches),
                 TextButton(
                   onPressed: () =>
-                      context.read<CurriculumCubit>().setFilter(null),
+                      context.read<CurriculumCubit>().clearFilters(),
                   child: Text(strings.portalClearFilter),
                 ),
               ],
@@ -93,6 +110,7 @@ class CurriculumScreen extends StatelessWidget {
                     context.read<PortalContextCubit>().state.context,
                     term.plannedSemester,
                     state.filter,
+                    state.trackId,
                   )),
                   title: strings.semesterNumber(term.plannedSemester),
                   credits: strings.portalCompulsoryCredits(

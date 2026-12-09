@@ -9,6 +9,10 @@ class SessionUser extends Equatable {
     required this.email,
     required this.mustChangePassword,
     required this.roleNames,
+    this.activeRoleCode,
+    this.availableRoles = const [],
+    this.permissions = const [],
+    this.canApprove = false,
   });
 
   final String id;
@@ -18,6 +22,10 @@ class SessionUser extends Equatable {
   final String? email;
   final bool mustChangePassword;
   final List<String> roleNames;
+  final String? activeRoleCode;
+  final List<SessionRole> availableRoles;
+  final List<String> permissions;
+  final bool canApprove;
 
   SessionUser copyWith({bool? mustChangePassword}) => SessionUser(
     id: id,
@@ -27,6 +35,10 @@ class SessionUser extends Equatable {
     email: email,
     mustChangePassword: mustChangePassword ?? this.mustChangePassword,
     roleNames: roleNames,
+    activeRoleCode: activeRoleCode,
+    availableRoles: availableRoles,
+    permissions: permissions,
+    canApprove: canApprove,
   );
 
   @override
@@ -38,5 +50,17 @@ class SessionUser extends Equatable {
     email,
     mustChangePassword,
     roleNames,
+    activeRoleCode,
+    availableRoles,
+    permissions,
+    canApprove,
   ];
+}
+
+class SessionRole extends Equatable {
+  const SessionRole({required this.code, required this.name});
+  final String? code;
+  final String name;
+  @override
+  List<Object?> get props => [code, name];
 }

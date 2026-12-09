@@ -33,6 +33,8 @@ class GraduationShortfallDto {
       'ELECTIVE_CREDITS_MISSING' => strings.electiveCreditsMissing,
       'ELECTIVE_COURSES_MISSING' => strings.electiveCoursesMissing,
       'TOTAL_CREDITS_MISSING' => strings.totalCreditsMissing,
+      'LOW_GPA' => strings.lowGpa,
+      'TRACK_NOT_SELECTED' => strings.trackNotSelected,
       _ => throw ContractException(code),
     },
     message: message,

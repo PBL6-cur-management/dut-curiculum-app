@@ -47,14 +47,14 @@ void main() {
   }
 
   testWidgets(
-    'assessment leads and supplied excluded narratives never render',
+    'assessment leads and narrative sections stay collapsed until opened',
     (tester) async {
       final json = objectFixture('syllabus')
         ..addAll({
           'assessmentMethods': '<p>Évaluation détaillée</p>',
-          'objectives': '<p>OBJECTIF EXCLU</p>',
-          'teachingMethods': '<p>MÉTHODE EXCLUE</p>',
-          'references': '<p>RÉFÉRENCE EXCLUE</p>',
+          'objectives': '<p>OBJECTIF DETAILLE</p>',
+          'teachingMethods': '<p>MÉTHODE DETAILLEE</p>',
+          'references': '<p>RÉFÉRENCE DETAILLEE</p>',
         });
       final data = PortalSyllabusDto.fromJson(json).toDomain();
       await pump(tester, SyllabusState(isLoading: false, data: data));
@@ -67,20 +67,25 @@ void main() {
         tester.getTopLeft(find.text(strings.assessment)).dy,
         lessThan(tester.getTopLeft(find.text(strings.assessmentMethods)).dy),
       );
+      await tester.ensureVisible(find.text(strings.assessmentMethods));
       await tester.tap(find.text(strings.assessmentMethods));
       await tester.pumpAndSettle();
-      expect(find.text('Évaluation détaillée'), findsOneWidget);
+      expect(find.textContaining('Évaluation détaillée', findRichText: true), findsWidgets);
       await tester.tap(find.text(strings.assessmentMethods).first);
       await tester.pumpAndSettle();
-      expect(find.text('Évaluation détaillée'), findsNothing);
-      for (final excluded in [
-        'OBJECTIF EXCLU',
-        'MÉTHODE EXCLUE',
-        'RÉFÉRENCE EXCLUE',
+      expect(find.textContaining('Évaluation détaillée', findRichText: true), findsNothing);
+      for (final collapsed in [
+        'OBJECTIF DETAILLE',
+        'MÉTHODE DETAILLEE',
+        'RÉFÉRENCE DETAILLEE',
       ]) {
-        expect(find.text(excluded), findsNothing);
+        expect(find.text(collapsed), findsNothing);
       }
-      await tester.ensureVisible(find.text(strings.attachments));
+      await tester.scrollUntilVisible(
+        find.text(strings.attachments),
+        portalTestHeight / 2,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text(strings.attachments));
       await tester.pumpAndSettle();
       expect(find.byType(AttachmentTile), findsOneWidget);
@@ -161,11 +166,17 @@ void main() {
       );
       expect(find.text((await loadStrings()).revision(1)), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text(form),
-        portalTestHeight / 2,
+        find.text(name),
+        portalTestHeight / 3,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('FINAL · $name'), findsOneWidget);
+      expect(find.text(name), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(form),
+        portalTestHeight / 3,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(form), findsOneWidget);
       expect(find.byType(DataTable), findsNothing);
       expect(tester.takeException(), isNull);
     },

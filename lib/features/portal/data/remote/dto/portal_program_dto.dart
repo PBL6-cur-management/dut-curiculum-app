@@ -13,6 +13,10 @@ class PortalProgramDto {
     required this.enrollmentType,
     required this.versionNumber,
     required this.decisionNumber,
+    this.trackId,
+    this.trackCode,
+    this.trackName,
+    this.enrolledTrackId,
   });
 
   factory PortalProgramDto.fromJson(Map<String, dynamic> json) =>
@@ -24,6 +28,10 @@ class PortalProgramDto {
   final String enrollmentType;
   final String? versionNumber;
   final String? decisionNumber;
+  final String? trackId;
+  final String? trackCode;
+  final String? trackName;
+  final String? enrolledTrackId;
 
   Map<String, dynamic> toJson() => _$PortalProgramDtoToJson(this);
 
@@ -34,5 +42,9 @@ class PortalProgramDto {
     enrollmentType: EnrollmentType.parse(enrollmentType),
     versionNumber: versionNumber,
     decisionNumber: decisionNumber,
+    trackId: trackId,
+    trackCode: trackCode,
+    trackName: trackName,
+    enrolledTrackId: enrolledTrackId,
   );
 }

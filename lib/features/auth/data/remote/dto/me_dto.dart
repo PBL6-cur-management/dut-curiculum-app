@@ -15,6 +15,10 @@ class MeDto {
     required this.email,
     required this.mustChangePassword,
     required this.roles,
+    this.activeRoleCode,
+    this.availableRoles = const [],
+    this.permissions = const [],
+    this.canApprove = false,
   });
 
   factory MeDto.fromJson(Map<String, dynamic> json) => _$MeDtoFromJson(json);
@@ -26,6 +30,10 @@ class MeDto {
   final String? email;
   final bool mustChangePassword;
   final List<MeRoleDto> roles;
+  final String? activeRoleCode;
+  final List<MeRoleDto> availableRoles;
+  final List<String> permissions;
+  final bool canApprove;
 
   Map<String, dynamic> toJson() => _$MeDtoToJson(this);
 
@@ -37,5 +45,9 @@ class MeDto {
     email: email,
     mustChangePassword: mustChangePassword,
     roleNames: List.unmodifiable(roles.map((role) => role.roleName)),
+    activeRoleCode: activeRoleCode,
+    availableRoles: List.unmodifiable(availableRoles.map((role) => SessionRole(code: role.roleCode, name: role.roleName))),
+    permissions: List.unmodifiable(permissions),
+    canApprove: canApprove,
   );
 }

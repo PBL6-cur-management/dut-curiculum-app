@@ -112,9 +112,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i557.PersistCookieJar>(),
       ),
     );
-    gh.singleton<_i281.PortalRepository>(
-      () => _i945.PortalRepositoryImpl(gh<_i689.PortalApi>()),
-    );
     gh.factory<_i187.AuthUseCases>(
       () => _i187.AuthUseCases(gh<_i146.AuthRepository>()),
     );
@@ -130,8 +127,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i703.AppLocalizations>(),
       ),
     );
-    gh.factory<_i369.PortalUseCases>(
-      () => _i369.PortalUseCases(gh<_i281.PortalRepository>()),
+    gh.singleton<_i281.PortalRepository>(
+      () => _i945.PortalRepositoryImpl(gh<_i689.PortalApi>()),
     );
     gh.singleton<_i466.SessionCubit>(
       () => _i466.SessionCubit(
@@ -139,6 +136,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1009.SessionEvents>(),
       ),
       dispose: (i) => i.close(),
+    );
+    gh.factory<_i369.PortalUseCases>(
+      () => _i369.PortalUseCases(gh<_i281.PortalRepository>()),
     );
     gh.factoryParam<_i827.CurriculumCubit, _i672.PortalContext, dynamic>(
       (context, _) =>

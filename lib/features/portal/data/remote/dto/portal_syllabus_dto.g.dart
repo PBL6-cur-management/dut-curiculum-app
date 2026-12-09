@@ -53,6 +53,15 @@ PortalSyllabusDto _$PortalSyllabusDtoFromJson(
           .map((e) => PortalAttachmentDto.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    primaryReferences: $checkedConvert(
+      'primaryReferences',
+      (v) => v as String?,
+    ),
+    academicEthics: $checkedConvert('academicEthics', (v) => v as String?),
+    otherContent: $checkedConvert('otherContent', (v) => v as String?),
+    studentDuties: $checkedConvert('studentDuties', (v) => v as String?),
+    timeAllocation: $checkedConvert('timeAllocation', (v) => v),
+    lecturers: $checkedConvert('lecturers', (v) => v),
   );
   return val;
 });
@@ -69,6 +78,12 @@ Map<String, dynamic> _$PortalSyllabusDtoToJson(PortalSyllabusDto instance) =>
       'teachingMethods': instance.teachingMethods,
       'assessmentMethods': instance.assessmentMethods,
       'references': instance.references,
+      'primaryReferences': instance.primaryReferences,
+      'academicEthics': instance.academicEthics,
+      'otherContent': instance.otherContent,
+      'studentDuties': instance.studentDuties,
+      'timeAllocation': instance.timeAllocation,
+      'lecturers': instance.lecturers,
       'clos': instance.clos.map((e) => e.toJson()).toList(),
       'weeks': instance.weeks.map((e) => e.toJson()).toList(),
       'assessments': instance.assessments.map((e) => e.toJson()).toList(),

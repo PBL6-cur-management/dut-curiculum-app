@@ -20,6 +20,12 @@ class Syllabus extends Equatable {
     required this.weeks,
     required this.assessments,
     required this.attachments,
+    this.primaryReferences,
+    this.academicEthics,
+    this.otherContent,
+    this.studentDuties,
+    this.timeAllocation,
+    this.lecturers,
   });
 
   final String courseCode;
@@ -32,6 +38,12 @@ class Syllabus extends Equatable {
   final String? teachingMethods;
   final String? assessmentMethods;
   final String? references;
+  final String? primaryReferences;
+  final String? academicEthics;
+  final String? otherContent;
+  final String? studentDuties;
+  final Object? timeAllocation;
+  final Object? lecturers;
   final List<SyllabusClo> clos;
   final List<SyllabusWeek> weeks;
   final List<SyllabusAssessment> assessments;
@@ -49,6 +61,12 @@ class Syllabus extends Equatable {
     teachingMethods,
     assessmentMethods,
     references,
+    primaryReferences,
+    academicEthics,
+    otherContent,
+    studentDuties,
+    timeAllocation,
+    lecturers,
     clos,
     weeks,
     assessments,

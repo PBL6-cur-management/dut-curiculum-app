@@ -20,6 +20,6 @@ Future<void> main() async {
     await configureDependencies();
     runApp(App(session: getIt<SessionCubit>()));
   } catch (error) {
-    runApp(StartupErrorApp(message: error.toString()));
+    runApp(StartupErrorApp(message: strings.startupError));
   }
 }

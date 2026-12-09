@@ -11,6 +11,7 @@ class CurriculumState extends Equatable {
     this.isLoading = true,
     this.data,
     this.filter,
+    this.trackId,
     this.errorMessage,
     this.equivalentCourses = const {},
     this.equivalentLoaded = false,
@@ -21,6 +22,7 @@ class CurriculumState extends Equatable {
   final bool isLoading;
   final Curriculum? data;
   final CourseState? filter;
+  final String? trackId;
   final String? errorMessage;
   final Map<String, CourseRef> equivalentCourses;
   final bool equivalentLoaded;
@@ -31,6 +33,8 @@ class CurriculumState extends Equatable {
     bool? isLoading,
     Curriculum? data,
     CourseState? filter,
+    String? trackId,
+    bool clearTrack = false,
     String? errorMessage,
     bool clearFilter = false,
     bool clearError = false,
@@ -43,6 +47,7 @@ class CurriculumState extends Equatable {
     isLoading: isLoading ?? this.isLoading,
     data: data ?? this.data,
     filter: clearFilter ? null : filter ?? this.filter,
+    trackId: clearTrack ? null : trackId ?? this.trackId,
     errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     equivalentCourses: equivalentCourses ?? this.equivalentCourses,
     equivalentLoaded: equivalentLoaded ?? this.equivalentLoaded,
@@ -54,7 +59,7 @@ class CurriculumState extends Equatable {
 
   List<CurriculumTerm> get terms => [
     for (final term in data?.terms ?? const <CurriculumTerm>[])
-      if (filter == null || term.courses.any(_matches))
+      if (term.courses.any(_matches))
         CurriculumTerm(
           plannedSemester: term.plannedSemester,
           credits: term.credits,
@@ -62,7 +67,12 @@ class CurriculumState extends Equatable {
         ),
   ];
 
-  bool _matches(CurriculumCourse course) => _inState(course, filter);
+  bool _matches(CurriculumCourse course) =>
+      _inTrack(course) && _inState(course, filter);
+
+  // Shared courses belong to every track. Filtering is local inspection only.
+  bool _inTrack(CurriculumCourse course) =>
+      trackId == null || course.trackId == null || course.trackId == trackId;
 
   static bool _inState(CurriculumCourse course, CourseState? state) =>
       state == null ||
@@ -75,7 +85,7 @@ class CurriculumState extends Equatable {
   ];
 
   int countFor(CourseState? state) =>
-      _allCourses.where((course) => _inState(course, state)).length;
+      _allCourses.where((course) => _inTrack(course) && _inState(course, state)).length;
 
   double get earnedCredits => _allCourses
       .where((course) => _inState(course, CourseState.passed))
@@ -112,6 +122,7 @@ class CurriculumState extends Equatable {
     isLoading,
     data,
     filter,
+    trackId,
     errorMessage,
     equivalentCourses,
     equivalentLoaded,

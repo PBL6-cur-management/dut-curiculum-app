@@ -23,14 +23,16 @@ class PlosScreen extends StatelessWidget {
       body: BlocBuilder<PlosCubit, PlosState>(
         builder: (context, state) {
           if (state.isLoading) return const LoadingSkeleton();
-          if (state.errorMessage case final message?)
+          if (state.errorMessage case final message?) {
             return PortalStatePanel(
               message: message,
               isError: true,
               onRetry: context.read<PlosCubit>().load,
             );
-          if (state.items.isEmpty)
+          }
+          if (state.items.isEmpty) {
             return PortalStatePanel(message: strings.noPlos);
+          }
           final groups = state.items
               .map((item) => item.competencyGroup)
               .toSet();

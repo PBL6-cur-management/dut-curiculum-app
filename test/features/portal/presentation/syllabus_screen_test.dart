@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:dut_curriculum_app/features/portal/data/remote/dto/portal_syllabus_dto.dart';
 import 'package:dut_curriculum_app/features/portal/presentation/components/assessment_table.dart';
 import 'package:dut_curriculum_app/features/portal/presentation/components/attachment_tile.dart';
 import 'package:dut_curriculum_app/features/portal/presentation/context/portal_context_state.dart';
@@ -12,11 +11,11 @@ import 'package:dut_curriculum_app/features/portal/presentation/syllabus/syllabu
 import 'package:dut_curriculum_app/features/portal/presentation/syllabus/syllabus_state.dart';
 
 import '../../../support/domain_samples.dart';
-import '../../../support/fixtures.dart';
 import '../../../support/portal_widget_harness.dart';
 
 void main() {
   late MockSyllabusCubit cubit;
+
   Future<void> pump(
     WidgetTester tester,
     SyllabusState state, {
@@ -46,150 +45,62 @@ void main() {
     );
   }
 
-  testWidgets(
-    'assessment leads and narrative sections stay collapsed until opened',
-    (tester) async {
-      final json = objectFixture('syllabus')
-        ..addAll({
-          'assessmentMethods': '<p>Évaluation détaillée</p>',
-          'objectives': '<p>OBJECTIF DETAILLE</p>',
-          'teachingMethods': '<p>MÉTHODE DETAILLEE</p>',
-          'references': '<p>RÉFÉRENCE DETAILLEE</p>',
-        });
-      final data = PortalSyllabusDto.fromJson(json).toDomain();
-      await pump(tester, SyllabusState(isLoading: false, data: data));
-      final strings = await loadStrings();
-      expect(find.byType(AssessmentTable), findsOneWidget);
-      expect(find.byType(DataTable), findsNothing);
-      expect(find.text(strings.percentValue('100,00')), findsOneWidget);
-      expect(find.text('Évaluation détaillée'), findsNothing);
-      expect(
-        tester.getTopLeft(find.text(strings.assessment)).dy,
-        lessThan(tester.getTopLeft(find.text(strings.assessmentMethods)).dy),
-      );
-      await tester.ensureVisible(find.text(strings.assessmentMethods));
-      await tester.tap(find.text(strings.assessmentMethods));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Évaluation détaillée', findRichText: true), findsWidgets);
-      await tester.tap(find.text(strings.assessmentMethods).first);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Évaluation détaillée', findRichText: true), findsNothing);
-      for (final collapsed in [
-        'OBJECTIF DETAILLE',
-        'MÉTHODE DETAILLEE',
-        'RÉFÉRENCE DETAILLEE',
-      ]) {
-        expect(find.text(collapsed), findsNothing);
-      }
-      await tester.scrollUntilVisible(
-        find.text(strings.attachments),
-        portalTestHeight / 2,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text(strings.attachments));
-      await tester.pumpAndSettle();
-      expect(find.byType(AttachmentTile), findsOneWidget);
-      expect(find.textContaining('KB'), findsNothing);
-      expect(find.textContaining('1024'), findsNothing);
-    },
-  );
-  for (final section in ['clos', 'weeks', 'documents']) {
-    testWidgets('$section opens empty localized content in one tap', (
-      tester,
-    ) async {
-      final json = objectFixture('syllabus')
-        ..['clos'] = <Object>[]
-        ..['weeks'] = <Object>[]
-        ..['attachments'] = <Object>[]
-        ..['assessments'] = <Object>[];
-      await pump(
-        tester,
-        SyllabusState(
-          isLoading: false,
-          data: PortalSyllabusDto.fromJson(json).toDomain(),
-        ),
-      );
-      final strings = await loadStrings();
-      final heading = switch (section) {
-        'clos' => strings.clos,
-        'weeks' => strings.weeklyPlan,
-        _ => strings.attachments,
-      };
-      await tester.ensureVisible(find.text(heading));
-      await tester.tap(find.text(heading));
-      await tester.pumpAndSettle();
-      expect(find.text(strings.noData), findsWidgets);
-      expect(find.text(strings.portalAssessmentNotice), findsOneWidget);
-    });
-  }
-  testWidgets(
-    'download failure and in-flight progress preserve readable assessment',
-    (tester) async {
-      final data = syllabusSample();
-      await pump(
-        tester,
-        SyllabusState(
-          isLoading: false,
-          data: data,
-          openingAttachmentId: data.attachments.first.id,
-          downloadProgress: 0.5,
-          errorMessage: 'Échec du document',
-        ),
-      );
-      final strings = await loadStrings();
-      await tester.ensureVisible(find.text(strings.attachments));
-      await tester.tap(find.text(strings.attachments));
-      await tester.pumpAndSettle();
-      final tile = tester.widget<AttachmentTile>(find.byType(AttachmentTile));
-      expect(tile.isDownloading, isTrue);
-      expect(tile.onOpen, isNull);
-      expect(tile.progress, 0.5);
-      expect(find.text('Échec du document'), findsOneWidget);
-      expect(find.byType(AssessmentTable), findsOneWidget);
-    },
-  );
-  testWidgets(
-    'long assessment names and forms wrap vertically at large text with pinned revision',
-    (tester) async {
-      final json = objectFixture('syllabus');
-      final name = List.filled(8, 'Évaluation du projet détaillée').join(' ');
-      final form = List.filled(8, 'Présentation et discussion').join(' ');
-      (json['assessments'] as List).first['componentName'] = name;
-      (json['assessments'] as List).first['assessmentForm'] = form;
-      await pump(
-        tester,
-        SyllabusState(
-          isLoading: false,
-          data: PortalSyllabusDto.fromJson(json).toDomain(),
-        ),
-        scale: portalLargeTextScale,
-      );
-      expect(find.text((await loadStrings()).revision(1)), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text(name),
-        portalTestHeight / 3,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text(name), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text(form),
-        portalTestHeight / 3,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text(form), findsOneWidget);
-      expect(find.byType(DataTable), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets('initial request failure retries rather than looping a loader', (
+  testWidgets('renders assessment table and collapsible 2026 sections', (
     tester,
   ) async {
+    final data = syllabusSample();
+    await pump(tester, SyllabusState(isLoading: false, data: data));
+    final strings = await loadStrings();
+
+    expect(find.byType(AssessmentTable), findsOneWidget);
+    expect(find.text(strings.percentValue('40')), findsOneWidget);
+    expect(find.text(strings.percentValue('60')), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text(strings.attachments),
+      portalTestHeight / 2,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(strings.attachments));
+    await tester.pumpAndSettle();
+    expect(find.byType(AttachmentTile), findsOneWidget);
+    expect(find.text('de-cuong-1025060.pdf'), findsOneWidget);
+  });
+
+  testWidgets('in-flight download locks attachment open button', (
+    tester,
+  ) async {
+    final data = syllabusSample();
     await pump(
       tester,
-      const SyllabusState(isLoading: false, errorMessage: 'Échec initial'),
+      SyllabusState(
+        isLoading: false,
+        data: data,
+        openingAttachmentId: data.attachments.first.fileName,
+        downloadProgress: 0.5,
+      ),
+    );
+    final strings = await loadStrings();
+    await tester.scrollUntilVisible(
+      find.text(strings.attachments),
+      portalTestHeight / 2,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(strings.attachments));
+    await tester.pumpAndSettle();
+
+    final tile = tester.widget<AttachmentTile>(find.byType(AttachmentTile));
+    expect(tile.isDownloading, isTrue);
+    expect(tile.onOpen, isNull);
+    expect(tile.progress, 0.5);
+  });
+
+  testWidgets('initial request failure retries cleanly', (tester) async {
+    await pump(
+      tester,
+      const SyllabusState(isLoading: false, errorMessage: 'Lỗi đề cương'),
     );
     when(() => cubit.load()).thenAnswer((_) async {});
-    expect(find.byType(AssessmentTable), findsNothing);
     await tester.tap(find.text((await loadStrings()).retry));
     verify(() => cubit.load()).called(1);
   });

@@ -1,24 +1,34 @@
-import 'package:cookie_jar/cookie_jar.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:dut_curriculum_app/features/auth/data/auth_repository_impl.dart';
-import 'package:dut_curriculum_app/features/auth/data/remote/auth_api.dart';
-
-class _MockAuthApi extends Mock implements AuthApi {}
-
-class _MockCookieJar extends Mock implements PersistCookieJar {}
 
 void main() {
-  setUpAll(() => registerFallbackValue(Uri()));
+  late Directory tempDir;
+  late AuthRepositoryImpl repository;
 
-  test('no saved cookie means signed out without asking the server', () async {
-    final api = _MockAuthApi();
-    final jar = _MockCookieJar();
-    when(() => jar.loadForRequest(any())).thenAnswer((_) async => <Cookie>[]);
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('ddut_auth_test_');
+    repository = AuthRepositoryImpl.withDirectory(() async => tempDir);
+  });
 
-    final user = await AuthRepositoryImpl(api, jar).currentUser();
+  tearDown(() async {
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
 
-    expect(user, isNull);
-    verifyNever(() => api.currentUser());
+  test('login persists simulated dDUT student session and restores it', () async {
+    expect(await repository.currentUser(), isNull);
+    final signedIn = await repository.login('demo.sinhvien', 'demo');
+    expect(signedIn.username, 'demo.sinhvien');
+    expect(signedIn.userCode, '102260001');
+    expect(signedIn.mustChangePassword, isFalse);
+
+    final restored = await repository.currentUser();
+    expect(restored, signedIn);
+
+    await repository.logout();
+    expect(await repository.currentUser(), isNull);
   });
 }

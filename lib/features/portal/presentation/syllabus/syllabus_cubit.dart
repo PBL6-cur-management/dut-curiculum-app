@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/files/attachment_viewer.dart';
 import '../../domain/model/portal_context.dart';
 import '../../domain/model/syllabus_attachment.dart';
+import '../../domain/model/syllabus_target.dart';
 import '../../domain/use_case/portal_use_cases.dart';
 import 'syllabus_state.dart';
 
@@ -13,13 +14,13 @@ class SyllabusCubit extends Cubit<SyllabusState> {
     this._portal,
     this._viewer,
     @factoryParam this.context,
-    @factoryParam this.itemId,
+    @factoryParam this.target,
   ) : super(const SyllabusState());
 
   final PortalUseCases _portal;
   final AttachmentViewer _viewer;
   final PortalContext context;
-  final String itemId;
+  final SyllabusTarget target;
   int _revision = 0;
 
   Future<void> load() async {
@@ -29,7 +30,11 @@ class SyllabusCubit extends Cubit<SyllabusState> {
     final revision = ++_revision;
     emit(const SyllabusState());
     try {
-      final data = await _portal.syllabus(context, itemId);
+      final data = await _portal.syllabus(
+        context,
+        target.courseCode,
+        trackCode: target.trackCode,
+      );
       if (!isClosed && revision == _revision) {
         emit(SyllabusState(isLoading: false, data: data));
       }
@@ -49,21 +54,22 @@ class SyllabusCubit extends Cubit<SyllabusState> {
       SyllabusState(
         isLoading: false,
         data: data,
-        openingAttachmentId: attachment.id,
+        openingAttachmentId: attachment.fileName,
       ),
     );
     try {
       final path = await _portal.downloadAttachment(
         context,
-        itemId,
+        target.courseCode,
         attachment,
+        trackCode: target.trackCode,
         onProgress: (received, total) {
           if (!isClosed) {
             emit(
               SyllabusState(
                 isLoading: false,
                 data: data,
-                openingAttachmentId: attachment.id,
+                openingAttachmentId: attachment.fileName,
                 downloadProgress: total <= 0
                     ? null
                     : (received / total).clamp(0.0, 1.0).toDouble(),

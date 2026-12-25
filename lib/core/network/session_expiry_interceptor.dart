@@ -14,7 +14,7 @@ class SessionExpiryInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == ApiConfig.unauthorizedStatus &&
-        err.requestOptions.path != ApiPaths.login) {
+        !err.requestOptions.path.startsWith(ApiPaths.v1Prefix)) {
       _events.notifyExpired();
     }
     handler.next(err);

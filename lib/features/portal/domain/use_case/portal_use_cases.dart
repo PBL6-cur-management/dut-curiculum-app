@@ -1,12 +1,10 @@
 import 'package:injectable/injectable.dart';
 
+import '../model/cohort.dart';
 import '../model/curriculum.dart';
-import '../model/eligibility_report.dart';
-import '../model/graduation_outcome.dart';
 import '../model/plo.dart';
 import '../model/portal_context.dart';
-import '../model/portal_overview.dart';
-import '../model/result_page.dart';
+import '../model/portal_program.dart';
 import '../model/semester.dart';
 import '../model/syllabus.dart';
 import '../model/syllabus_attachment.dart';
@@ -18,29 +16,42 @@ class PortalUseCases {
 
   final PortalRepository _repository;
 
-  Future<List<Semester>> startedSemesters() => _repository.startedSemesters();
-  Future<PortalOverview> overview({String? semesterId}) =>
-      _repository.overview(semesterId: semesterId);
+  Future<List<Semester>> semesters() => _repository.semesters();
+
+  Future<List<Cohort>> cohorts() => _repository.cohorts();
+
+  Future<({List<PortalProgram> items, int total})> programs({
+    String? cohortCode,
+    String? semesterCode,
+    String? search,
+  }) => _repository.programs(
+    cohortCode: cohortCode,
+    semesterCode: semesterCode,
+    search: search,
+  );
+
   Future<Curriculum> curriculum(PortalContext context) =>
       _repository.curriculum(context);
+
   Future<List<Plo>> plos(PortalContext context) => _repository.plos(context);
-  Future<Syllabus> syllabus(PortalContext context, String itemId) =>
-      _repository.syllabus(context, itemId);
+
+  Future<Syllabus> syllabus(
+    PortalContext context,
+    String courseCode, {
+    String? trackCode,
+  }) => _repository.syllabus(context, courseCode, trackCode: trackCode);
+
   Future<String> downloadAttachment(
     PortalContext context,
-    String itemId,
+    String courseCode,
     SyllabusAttachment attachment, {
+    String? trackCode,
     void Function(int received, int total)? onProgress,
   }) => _repository.downloadAttachment(
     context,
-    itemId,
+    courseCode,
     attachment,
+    trackCode: trackCode,
     onProgress: onProgress,
   );
-  Future<ResultPage> results(PortalContext context, {required int page}) =>
-      _repository.results(context, page: page);
-  Future<EligibilityReport> eligibility(PortalContext context) =>
-      _repository.eligibility(context);
-  Future<GraduationOutcome> graduation(PortalContext context) =>
-      _repository.graduation(context);
 }

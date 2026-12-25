@@ -40,30 +40,6 @@ class PortalOverviewScreen extends StatelessWidget {
                     context.push(RoutePaths.plos);
                   },
                 ),
-                (
-                  icon: Icons.bar_chart_outlined,
-                  label: strings.progressResults,
-                  hint: strings.portalProgressHint,
-                  onTap: () {
-                    context.push(RoutePaths.progress);
-                  },
-                ),
-                (
-                  icon: Icons.checklist_outlined,
-                  label: strings.portalEligibilityTitle,
-                  hint: strings.portalEligibilityHint,
-                  onTap: () {
-                    context.push(RoutePaths.registration);
-                  },
-                ),
-                (
-                  icon: Icons.verified_outlined,
-                  label: strings.graduation,
-                  hint: strings.portalGraduationHint,
-                  onTap: () {
-                    context.push(RoutePaths.graduation);
-                  },
-                ),
               ],
             ),
           ],

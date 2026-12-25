@@ -1,12 +1,26 @@
 import 'package:equatable/equatable.dart';
 
 class CurriculumTrack extends Equatable {
-  const CurriculumTrack({required this.id, required this.code, required this.name});
+  const CurriculumTrack({
+    required this.code,
+    required this.name,
+    this.description,
+    this.compulsoryCredits,
+    this.electiveCredits,
+  });
 
-  final String id;
-  final String? code;
+  final String code;
   final String name;
+  final String? description;
+  final String? compulsoryCredits;
+  final String? electiveCredits;
 
   @override
-  List<Object?> get props => [id, code, name];
+  List<Object?> get props => [
+    code,
+    name,
+    description,
+    compulsoryCredits,
+    electiveCredits,
+  ];
 }

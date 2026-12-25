@@ -6,19 +6,13 @@ import 'package:dut_curriculum_app/features/portal/presentation/context/portal_c
 import 'package:dut_curriculum_app/features/portal/presentation/context/portal_context_state.dart';
 import 'package:dut_curriculum_app/features/portal/presentation/curriculum/curriculum_cubit.dart';
 import 'package:dut_curriculum_app/features/portal/presentation/curriculum/curriculum_state.dart';
+import 'package:dut_curriculum_app/features/portal/presentation/plos/plos_cubit.dart';
+import 'package:dut_curriculum_app/features/portal/presentation/plos/plos_state.dart';
+import 'package:dut_curriculum_app/features/portal/presentation/syllabus/syllabus_cubit.dart';
+import 'package:dut_curriculum_app/features/portal/presentation/syllabus/syllabus_state.dart';
 import 'package:dut_curriculum_app/l10n/app_localizations.dart';
 
 import 'domain_samples.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/graduation/graduation_cubit.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/graduation/graduation_state.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/registration/registration_cubit.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/registration/registration_state.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/plos/plos_cubit.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/plos/plos_state.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/progress/progress_cubit.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/progress/progress_state.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/syllabus/syllabus_cubit.dart';
-import 'package:dut_curriculum_app/features/portal/presentation/syllabus/syllabus_state.dart';
 
 const portalTestWidth = 360.0;
 const portalTestHeight = 900.0;
@@ -36,22 +30,19 @@ class MockSyllabusCubit extends MockCubit<SyllabusState>
 
 class MockPlosCubit extends MockCubit<PlosState> implements PlosCubit {}
 
-class MockProgressCubit extends MockCubit<ProgressState>
-    implements ProgressCubit {}
-
-class MockRegistrationCubit extends MockCubit<RegistrationState>
-    implements RegistrationCubit {}
-
-class MockGraduationCubit extends MockCubit<GraduationState>
-    implements GraduationCubit {}
-
 PortalContextState portalContextStateSample() {
-  final overview = overviewSample();
+  final semesters = semestersSample();
+  final cohorts = cohortsSample();
+  final programs = programsSample();
   return PortalContextState(
     isLoading: false,
-    semesters: semestersSample(),
-    overview: overview,
-    selectedProgramId: overview.programs.first.programId,
+    semesters: semesters,
+    cohorts: cohorts,
+    programs: programs,
+    totalPrograms: programs.length,
+    selectedCohortCode: cohorts.first.cohortCode,
+    selectedSemesterCode: semesters.first.code,
+    selectedProgramCode: programs.first.programCode,
   );
 }
 

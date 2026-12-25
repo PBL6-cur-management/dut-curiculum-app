@@ -7,12 +7,10 @@ import '../../../../common/routes/route_paths.dart';
 import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/utils/decimal_format.dart';
 import '../../../../common/widgets/loading_skeleton.dart';
-import '../../domain/model/course_state.dart';
 import '../../domain/model/curriculum_course.dart';
 import '../components/course_filter_bar.dart';
 import '../components/course_row.dart';
 import '../components/credit_summary_panel.dart';
-import '../components/portal_labels.dart';
 import '../components/portal_page.dart';
 import '../components/portal_pill_link.dart';
 import '../components/portal_section_header.dart';
@@ -46,11 +44,18 @@ class CurriculumScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(AppDimens.portalPageInset),
             children: [
-              _shortcuts(context, strings),
-              const SizedBox(height: AppDimens.portalSpaceLg),
+              PortalPillLink(
+                icon: Icons.flag_outlined,
+                label: strings.plos,
+                onTap: () {
+                  context.push(RoutePaths.plos);
+                },
+              ),
+              const SizedBox(height: AppDimens.portalSpaceMd),
               CreditSummaryPanel(
-                earned: state.earnedCredits,
                 total: data.totalCredits,
+                compulsory: data.compulsoryCredits,
+                elective: data.electiveCredits,
               ),
               const SizedBox(height: AppDimens.portalSpaceMd),
               if (data.tracks.isNotEmpty) ...[
@@ -59,15 +64,11 @@ class CurriculumScreen extends StatelessWidget {
                   items: [
                     (id: null, label: strings.allTracks),
                     for (final track in data.tracks)
-                      (id: track.id, label: track.name),
+                      (id: track.code, label: track.name),
                   ],
-                  selectedId: state.trackId,
+                  selectedId: state.trackCode,
                   onSelected: context.read<CurriculumCubit>().setTrack,
                 ),
-                if (data.tracks
-                    .where((track) => track.id == data.enrolledTrackId)
-                    .firstOrNull case final enrolled?)
-                  Text(strings.fieldValue(strings.enrolledTrack, enrolled.name)),
                 const SizedBox(height: AppDimens.portalSpaceMd),
               ],
               CourseFilterBar(
@@ -79,19 +80,33 @@ class CurriculumScreen extends StatelessWidget {
                       state.countFor(null),
                     ),
                   ),
-                  for (final value in CourseState.values)
-                    if (value != CourseState.passedEquivalent)
-                      (
-                        id: value.name,
-                        label: strings.labelWithCount(
-                          value.tag(strings).label,
-                          state.countFor(value),
-                        ),
-                      ),
+                  (
+                    id: CurriculumCourseFilter.compulsory.name,
+                    label: strings.labelWithCount(
+                      strings.courseFilterCompulsory,
+                      state.countFor(CurriculumCourseFilter.compulsory),
+                    ),
+                  ),
+                  (
+                    id: CurriculumCourseFilter.elective.name,
+                    label: strings.labelWithCount(
+                      strings.courseFilterElective,
+                      state.countFor(CurriculumCourseFilter.elective),
+                    ),
+                  ),
+                  (
+                    id: CurriculumCourseFilter.withSyllabus.name,
+                    label: strings.labelWithCount(
+                      strings.courseFilterHasSyllabus,
+                      state.countFor(CurriculumCourseFilter.withSyllabus),
+                    ),
+                  ),
                 ],
                 selectedId: state.filter?.name,
                 onSelected: (id) => context.read<CurriculumCubit>().setFilter(
-                  id == null ? null : CourseState.values.byName(id),
+                  id == null
+                      ? null
+                      : CurriculumCourseFilter.values.byName(id),
                 ),
               ),
               if (data.terms.isEmpty)
@@ -110,7 +125,7 @@ class CurriculumScreen extends StatelessWidget {
                     context.read<PortalContextCubit>().state.context,
                     term.plannedSemester,
                     state.filter,
-                    state.trackId,
+                    state.trackCode,
                   )),
                   title: strings.semesterNumber(term.plannedSemester),
                   credits: strings.portalCompulsoryCredits(
@@ -155,65 +170,18 @@ class CurriculumScreen extends StatelessWidget {
     );
   }
 
-  Widget _shortcuts(BuildContext context, AppLocalizations strings) {
-    final links = [
-      (
-        icon: Icons.flag_outlined,
-        label: strings.shortcutPlo,
-        path: RoutePaths.plos,
-      ),
-      (
-        icon: Icons.bar_chart_outlined,
-        label: strings.shortcutProgress,
-        path: RoutePaths.progress,
-      ),
-      (
-        icon: Icons.checklist_outlined,
-        label: strings.shortcutEligibility,
-        path: RoutePaths.registration,
-      ),
-      (
-        icon: Icons.verified_outlined,
-        label: strings.shortcutGraduation,
-        path: RoutePaths.graduation,
-      ),
-    ];
-    Widget pill(int i) => Expanded(
-      child: PortalPillLink(
-        icon: links[i].icon,
-        label: links[i].label,
-        onTap: () {
-          context.push(links[i].path);
-        },
-      ),
-    );
-    return Column(
-      children: [
-        for (var row = 0; row < links.length; row += 2) ...[
-          if (row > 0) const SizedBox(height: AppDimens.portalSpaceSm),
-          Row(
-            children: [
-              pill(row),
-              const SizedBox(width: AppDimens.portalSpaceSm),
-              pill(row + 1),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
   Widget _course(BuildContext context, CurriculumCourse course) => CourseRow(
-    key: ValueKey(course.itemId),
+    key: ValueKey(course.uniqueKey),
     course: course,
     details: CourseDetailsPanel(course: course),
-    onDetails: () {
-      if (course.state == CourseState.passedEquivalent)
-        context.read<CurriculumCubit>().loadEquivalentCourses();
-    },
     onSyllabus: course.hasSyllabus
         ? () {
-            context.push(RoutePaths.syllabusFor(course.itemId));
+            context.push(
+              RoutePaths.syllabusFor(
+                course.courseCode,
+                trackCode: course.trackCode,
+              ),
+            );
           }
         : null,
   );

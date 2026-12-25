@@ -8,7 +8,6 @@ import 'package:dut_curriculum_app/common/routes/go_router_refresh_stream.dart';
 import 'package:dut_curriculum_app/common/routes/route_paths.dart';
 import 'package:dut_curriculum_app/core/di/getit_utils.dart';
 import 'package:dut_curriculum_app/core/session/session_events.dart';
-import 'package:dut_curriculum_app/features/auth/presentation/change_password/change_password_cubit.dart';
 import 'package:dut_curriculum_app/features/auth/presentation/login/login_cubit.dart';
 import 'package:dut_curriculum_app/features/auth/presentation/session/session_cubit.dart';
 import 'package:dut_curriculum_app/features/shell/domain/model/home_tile.dart';
@@ -31,9 +30,6 @@ void main() {
     events = SessionEvents();
     session = SessionCubit(auth, events);
     getIt.registerFactory<LoginCubit>(() => LoginCubit(auth, strings));
-    getIt.registerFactory<ChangePasswordCubit>(
-      () => ChangePasswordCubit(auth, strings),
-    );
   });
 
   tearDown(() async {
@@ -117,36 +113,6 @@ void main() {
     final router = await pumpApp(tester);
     await restoreAs(tester);
     router.go(RoutePaths.login);
-    await tester.pumpAndSettle();
-    expect(location(router), RoutePaths.home);
-  });
-
-  testWidgets('a forced password change blocks every other page', (
-    tester,
-  ) async {
-    when(
-      () => auth.currentUser(),
-    ).thenAnswer((_) async => sessionUser(mustChangePassword: true));
-    final router = await pumpApp(tester);
-    await session.restore();
-    await tester.pumpAndSettle();
-    expect(location(router), RoutePaths.changePassword);
-    router.go(RoutePaths.home);
-    await tester.pumpAndSettle();
-    expect(location(router), RoutePaths.changePassword);
-  });
-
-  testWidgets('finishing the password change releases the student to home', (
-    tester,
-  ) async {
-    when(
-      () => auth.currentUser(),
-    ).thenAnswer((_) async => sessionUser(mustChangePassword: true));
-    final router = await pumpApp(tester);
-    await session.restore();
-    await tester.pumpAndSettle();
-    session.passwordChanged();
-    router.go(RoutePaths.home);
     await tester.pumpAndSettle();
     expect(location(router), RoutePaths.home);
   });

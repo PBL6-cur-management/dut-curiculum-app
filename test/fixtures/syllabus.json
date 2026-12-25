@@ -1,40 +1,71 @@
 {
-    "references":  null,
-    "weeks":  [
-                  {
-                      "content":  "\u003cp\u003eNội dung mẫu\u003c/p\u003e",
-                      "weekLabel":  "1"
-                  }
-              ],
-    "attachments":  [
-                        {
-                            "fileName":  "synthetic.pdf",
-                            "materialKind":  "SIGNED_SYLLABUS",
-                            "id":  "attachment-1",
-                            "sizeBytes":  1024
-                        }
-                    ],
-    "publishedAt":  "2026-08-01T00:00:00.000Z",
-    "credits":  "3.00",
-    "courseDescription":  "\u003cp\u003eMô tả mẫu\u003c/p\u003e",
-    "clos":  [
-                 {
-                     "cloCode":  "CLO1",
-                     "description":  "Mục tiêu mẫu"
-                 }
-             ],
-    "teachingMethods":  null,
-    "revisionNumber":  1,
-    "courseName":  "Học phần mẫu",
-    "assessments":  [
-                        {
-                            "weight":  "100.00",
-                            "componentCode":  "FINAL",
-                            "componentName":  "Cuối kỳ",
-                            "assessmentForm":  null
-                        }
-                    ],
-    "assessmentMethods":  null,
-    "courseCode":  "SYN101",
-    "objectives":  null
+  "meta": {
+    "apiVersion": "v1",
+    "evaluatedAt": "2026-12-25T05:00:00.000Z"
+  },
+  "context": {
+    "programCode": "CNTT-KS-K26",
+    "versionNumber": "1.0"
+  },
+  "syllabus": {
+    "courseCode": "1025060",
+    "courseName": "Kỹ thuật lập trình",
+    "credits": "3",
+    "revisionNumber": 1,
+    "publishedAt": "2026-08-01T00:00:00.000Z",
+    "courseDescription": "<p>Mô tả học phần kỹ thuật lập trình.</p>",
+    "objectives": "<p>Trang bị kỹ năng lập trình cơ bản.</p>",
+    "teachingMethods": "<p>Thuyết giảng kết hợp thực hành.</p>",
+    "assessmentMethods": "<p>Đánh giá quá trình và thi cuối kỳ.</p>",
+    "references": "<p>Tài liệu tham khảo chuẩn.</p>",
+    "primaryReferences": "<p>Giáo trình chính C/C++.</p>",
+    "studentDuties": "<p>Tham dự tối thiểu 80% số buổi.</p>",
+    "academicEthics": "<p>Tuân thủ liêm chính học thuật.</p>",
+    "otherContent": null,
+    "timeAllocation": {
+      "theory": 30,
+      "practice": 15
+    },
+    "lecturers": [
+      {
+        "fullName": "TS. Nguyễn Văn A",
+        "email": "nva@dut.udn.vn",
+        "department": "Khoa Công nghệ Thông tin",
+        "isPrimary": true
+      }
+    ],
+    "clos": [
+      {
+        "cloCode": "CLO1",
+        "description": "Cài đặt được các thuật toán cơ bản."
+      }
+    ],
+    "weeks": [
+      {
+        "weekLabel": "Tuần 1",
+        "content": "Tổng quan ngôn ngữ lập trình."
+      }
+    ],
+    "assessments": [
+      {
+        "componentCode": "BT",
+        "componentName": "Bài tập",
+        "weight": "40",
+        "assessmentForm": "Thực hành"
+      },
+      {
+        "componentCode": "CK",
+        "componentName": "Cuối kỳ",
+        "weight": "60",
+        "assessmentForm": "Thi viết"
+      }
+    ],
+    "attachments": [
+      {
+        "fileName": "de-cuong-1025060.pdf",
+        "materialKind": "SIGNED_SYLLABUS",
+        "sizeBytes": 2048
+      }
+    ]
+  }
 }

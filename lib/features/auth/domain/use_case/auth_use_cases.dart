@@ -15,7 +15,4 @@ class AuthUseCases {
   Future<SessionUser?> currentUser() => _repository.currentUser();
 
   Future<void> logout() => _repository.logout();
-
-  Future<void> changePassword(String currentPassword, String newPassword) =>
-      _repository.changePassword(currentPassword, newPassword);
 }

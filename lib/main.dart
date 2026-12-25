@@ -16,6 +16,10 @@ Future<void> main() async {
     runApp(StartupErrorApp(message: strings.missingApiBaseUrl));
     return;
   }
+  if (ApiConfig.apiKey.isEmpty) {
+    runApp(StartupErrorApp(message: strings.missingApiKey));
+    return;
+  }
   try {
     await configureDependencies();
     runApp(App(session: getIt<SessionCubit>()));

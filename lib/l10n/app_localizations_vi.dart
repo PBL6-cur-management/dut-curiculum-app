@@ -30,8 +30,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loginButton => 'ĐĂNG NHẬP';
 
   @override
-  String get loginSubtitle =>
-      'Đăng nhập bằng tài khoản hệ thống Quản lý chương trình đào tạo';
+  String get loginSubtitle => 'Đăng nhập mô phỏng cổng sinh viên dDUT';
 
   @override
   String get username => 'Tên đăng nhập';
@@ -600,7 +599,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get portalContext => 'Ngữ cảnh học tập';
 
   @override
-  String get portalChangeContext => 'Đổi chương trình hoặc học kỳ';
+  String get portalChangeContext => 'Đổi khóa, học kỳ hoặc chương trình';
 
   @override
   String get portalAppliedCurriculum => 'Chương trình áp dụng';
@@ -710,7 +709,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get portalNotApplicable => 'Không áp dụng';
 
   @override
-  String get portalCurriculumHint => 'Xem học phần cần hoàn thành';
+  String get portalCurriculumHint =>
+      'Xem khung học phần, định hướng, điều kiện học và đề cương';
 
   @override
   String get portalPlosHint => 'Xem năng lực chương trình hướng tới';
@@ -814,10 +814,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lecturers => 'Giảng viên';
 
   @override
-  String get track => 'Chuyên ngành';
+  String get track => 'Định hướng';
 
   @override
-  String get allTracks => 'Tất cả chuyên ngành';
+  String get allTracks => 'Tất cả định hướng';
 
   @override
   String get enrolledTrack => 'Chuyên ngành đang theo học';
@@ -875,4 +875,64 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get contact => 'Thông tin liên hệ';
+
+  @override
+  String get missingApiKey =>
+      'Thiếu khóa tích hợp DDUT_API_KEY. Hãy cấu hình trong tệp .env và khởi động lại.';
+
+  @override
+  String get allCohorts => 'Tất cả khóa';
+
+  @override
+  String get selectCohort => 'Khóa tuyển sinh';
+
+  @override
+  String get selectProgram => 'Chương trình đào tạo';
+
+  @override
+  String get searchProgramHint => 'Tìm mã hoặc tên CTĐT (vd CNTT-KS-K26)';
+
+  @override
+  String get noProgramsFound =>
+      'Không tìm thấy chương trình đào tạo phù hợp.';
+
+  @override
+  String get courseFilterCompulsory => 'Bắt buộc';
+
+  @override
+  String get courseFilterElective => 'Tự chọn';
+
+  @override
+  String get courseFilterHasSyllabus => 'Có đề cương';
+
+  @override
+  String get prerequisiteLabel => 'Tiên quyết';
+
+  @override
+  String get priorLabel => 'Học trước';
+
+  @override
+  String get corequisiteLabel => 'Song hành';
+
+  @override
+  String get requisitesTitle => 'Điều kiện học phần';
+
+  @override
+  String get noteLabel => 'Ghi chú';
+
+  @override
+  String minScoreShort(String score) {
+    return 'điểm ≥ $score';
+  }
+
+  @override
+  String get htDaLabel => 'Học trước ĐA';
+
+  @override
+  String get tqDaLabel => 'Tiên quyết ĐA';
+
+  @override
+  String compulsoryAndElectiveSummary(String compulsory, String elective) {
+    return 'Bắt buộc: $compulsory TC · Tự chọn: $elective TC';
+  }
 }

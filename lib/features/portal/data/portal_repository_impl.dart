@@ -1,12 +1,10 @@
 import 'package:injectable/injectable.dart';
 
+import '../domain/model/cohort.dart';
 import '../domain/model/curriculum.dart';
-import '../domain/model/eligibility_report.dart';
-import '../domain/model/graduation_outcome.dart';
 import '../domain/model/plo.dart';
 import '../domain/model/portal_context.dart';
-import '../domain/model/portal_overview.dart';
-import '../domain/model/result_page.dart';
+import '../domain/model/portal_program.dart';
 import '../domain/model/semester.dart';
 import '../domain/model/syllabus.dart';
 import '../domain/model/syllabus_attachment.dart';
@@ -18,48 +16,82 @@ class PortalRepositoryImpl implements PortalRepository {
   PortalRepositoryImpl(this._api);
 
   final PortalApi _api;
+  final Map<String, Curriculum> _versionCache = {};
 
   @override
-  Future<List<Semester>> startedSemesters() async {
-    final semesters = (await _api.semesters())
-        .where((semester) => semester.startDateMs != null)
-        .toList();
-    semesters.sort(
-      (left, right) => right.startDateMs!.compareTo(left.startDateMs!),
-    );
-    return List.unmodifiable(semesters);
+  Future<List<Semester>> semesters() async {
+    final items = (await _api.semesters()).toList();
+    items.sort((left, right) {
+      final leftMs = left.startDateMs ?? -1;
+      final rightMs = right.startDateMs ?? -1;
+      if (leftMs != rightMs) return rightMs.compareTo(leftMs);
+      return right.code.compareTo(left.code);
+    });
+    return List.unmodifiable(items);
   }
 
   @override
-  Future<PortalOverview> overview({String? semesterId}) =>
-      _api.overview(semesterId: semesterId);
+  Future<List<Cohort>> cohorts() async {
+    final items = (await _api.cohorts()).toList();
+    items.sort((left, right) {
+      if (left.intakeYear != right.intakeYear) {
+        return right.intakeYear.compareTo(left.intakeYear);
+      }
+      return right.cohortCode.compareTo(left.cohortCode);
+    });
+    return List.unmodifiable(items);
+  }
+
   @override
-  Future<Curriculum> curriculum(PortalContext context) =>
-      _api.curriculum(context);
+  Future<({List<PortalProgram> items, int total})> programs({
+    String? cohortCode,
+    String? semesterCode,
+    String? search,
+  }) async {
+    final page = await _api.programs(
+      cohortCode: cohortCode,
+      semesterCode: semesterCode,
+      search: search,
+    );
+    return (items: page.items, total: page.total);
+  }
+
   @override
-  Future<List<Plo>> plos(PortalContext context) => _api.plos(context);
+  Future<Curriculum> curriculum(PortalContext context) async {
+    final key = '${context.programCode}@${context.versionNumber}';
+    final cached = _versionCache[key];
+    if (cached != null) return cached;
+    final loaded = await _api.programVersion(
+      context.programCode,
+      context.versionNumber,
+    );
+    _versionCache[key] = loaded;
+    return loaded;
+  }
+
   @override
-  Future<Syllabus> syllabus(PortalContext context, String itemId) =>
-      _api.syllabus(context, itemId);
+  Future<List<Plo>> plos(PortalContext context) async =>
+      (await curriculum(context)).plos;
+
+  @override
+  Future<Syllabus> syllabus(
+    PortalContext context,
+    String courseCode, {
+    String? trackCode,
+  }) => _api.syllabus(context, courseCode, trackCode: trackCode);
+
   @override
   Future<String> downloadAttachment(
     PortalContext context,
-    String itemId,
+    String courseCode,
     SyllabusAttachment attachment, {
+    String? trackCode,
     void Function(int received, int total)? onProgress,
   }) => _api.downloadAttachment(
     context,
-    itemId,
+    courseCode,
     attachment,
+    trackCode: trackCode,
     onProgress: onProgress,
   );
-  @override
-  Future<ResultPage> results(PortalContext context, {required int page}) =>
-      _api.results(context, page: page);
-  @override
-  Future<EligibilityReport> eligibility(PortalContext context) =>
-      _api.eligibility(context);
-  @override
-  Future<GraduationOutcome> graduation(PortalContext context) =>
-      _api.graduation(context);
 }

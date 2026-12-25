@@ -30,9 +30,7 @@ class PortalRoute extends StatelessWidget {
           }
           final message =
               state.errorMessage ??
-              (state.overview?.student == null
-                  ? strings.noStudentLinked
-                  : state.semesters.isEmpty || state.overview?.semester == null
+              (state.semesters.isEmpty
                   ? strings.portalMissingSemester
                   : strings.portalNoApplicableProgram);
           return PortalPage(

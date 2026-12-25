@@ -8,18 +8,18 @@ import '../../../../common/utils/decimal_format.dart';
 class CreditSummaryPanel extends StatelessWidget {
   const CreditSummaryPanel({
     super.key,
-    required this.earned,
     required this.total,
+    required this.compulsory,
+    required this.elective,
   });
 
-  final double earned;
   final String total;
+  final String compulsory;
+  final String elective;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final required = double.tryParse(total) ?? 0;
-    final fraction = required == 0 ? 0.0 : (earned / required).clamp(0.0, 1.0);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.portalSummarySurface,
@@ -31,9 +31,9 @@ class CreditSummaryPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              strings.earnedCreditsOf(
-                formatCredits(earned),
-                formatDecimal(total),
+              strings.fieldValue(
+                strings.totalCredits,
+                strings.creditsValue(formatDecimal(total)),
               ),
               style: const TextStyle(
                 fontSize: AppDimens.portalPanelTitleSize,
@@ -41,19 +41,12 @@ class CreditSummaryPanel extends StatelessWidget {
                 color: AppColors.brand,
               ),
             ),
-            const SizedBox(height: AppDimens.portalSpaceMd),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppDimens.portalPillRadius),
-              child: LinearProgressIndicator(
-                value: fraction,
-                minHeight: AppDimens.portalSpaceSm,
-                color: AppColors.brand,
-                backgroundColor: AppColors.surface,
-              ),
-            ),
-            const SizedBox(height: AppDimens.portalSpaceSm),
+            const SizedBox(height: AppDimens.portalSpaceXs),
             Text(
-              strings.fieldValue(strings.requiredCredits, formatDecimal(total)),
+              strings.compulsoryAndElectiveSummary(
+                formatDecimal(compulsory),
+                formatDecimal(elective),
+              ),
               style: const TextStyle(
                 fontSize: AppDimens.portalMetaSize,
                 color: AppColors.textSecondary,

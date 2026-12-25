@@ -1,60 +1,66 @@
 import 'package:equatable/equatable.dart';
-import 'course_state.dart';
+
+import 'course_requisite.dart';
 
 class CurriculumCourse extends Equatable {
   const CurriculumCourse({
-    required this.itemId,
     required this.courseCode,
     required this.courseName,
     required this.credits,
+    required this.sortOrder,
     required this.isElective,
-    required this.groupName,
-    required this.blockSymbol,
-    required this.state,
-    required this.attemptCount,
-    required this.score10,
-    required this.score4,
-    required this.letterGrade,
     required this.hasSyllabus,
-    this.trackId,
+    this.blockSymbol,
+    this.groupCode,
+    this.groupName,
     this.trackCode,
     this.trackName,
+    this.htDa = false,
+    this.tqDa = false,
+    this.minStudiedScore,
+    this.minTransferScore,
+    this.note,
+    this.requisites = const [],
   });
 
-  final String itemId;
   final String courseCode;
   final String courseName;
   final String credits;
+  final int sortOrder;
   final bool isElective;
-  final String? groupName;
-  final String? blockSymbol;
-  final CourseState state;
-  final int attemptCount;
-  final String? score10;
-  final String? score4;
-  final String? letterGrade;
   final bool hasSyllabus;
-  final String? trackId;
+  final String? blockSymbol;
+  final String? groupCode;
+  final String? groupName;
   final String? trackCode;
   final String? trackName;
+  final bool htDa;
+  final bool tqDa;
+  final String? minStudiedScore;
+  final String? minTransferScore;
+  final String? note;
+  final List<CourseRequisite> requisites;
+
+  String get uniqueKey => '${trackCode ?? ''}:$courseCode:$sortOrder';
 
   @override
   List<Object?> get props => [
-    itemId,
     courseCode,
     courseName,
     credits,
+    sortOrder,
     isElective,
-    groupName,
-    blockSymbol,
-    state,
-    attemptCount,
-    score10,
-    score4,
-    letterGrade,
     hasSyllabus,
-    trackId,
+    blockSymbol,
+    groupCode,
+    groupName,
     trackCode,
     trackName,
+    htDa,
+    tqDa,
+    minStudiedScore,
+    minTransferScore,
+    note,
+    requisites,
   ];
 }

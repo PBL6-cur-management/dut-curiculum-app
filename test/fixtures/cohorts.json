@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "apiVersion": "v1",
+    "evaluatedAt": "2026-12-25T05:00:00.000Z"
+  },
+  "items": [
+    {
+      "cohortCode": "K2026",
+      "intakeYear": 2026,
+      "programCount": 59
+    },
+    {
+      "cohortCode": "K2025",
+      "intakeYear": 2025,
+      "programCount": 59
+    }
+  ]
+}

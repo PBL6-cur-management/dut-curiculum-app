@@ -6,6 +6,7 @@ import 'package:dut_curriculum_app/l10n/app_localizations.dart';
 import '../../../../common/routes/route_paths.dart';
 import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/utils/decimal_format.dart';
+import '../../../../common/utils/file_size_format.dart';
 import '../../../../common/widgets/loading_skeleton.dart';
 import '../components/assessment_table.dart';
 import '../components/attachment_tile.dart';
@@ -16,9 +17,9 @@ import '../components/portal_labels.dart';
 import '../components/portal_page.dart';
 import '../components/portal_section_header.dart';
 import '../components/portal_state_panel.dart';
+import '../components/syllabus_content.dart';
 import '../components/syllabus_header.dart';
 import '../components/week_list.dart';
-import '../components/syllabus_content.dart';
 import 'syllabus_cubit.dart';
 import 'syllabus_state.dart';
 
@@ -35,12 +36,13 @@ class SyllabusScreen extends StatelessWidget {
         builder: (context, state) {
           if (state.isLoading) return const LoadingSkeleton();
           final data = state.data;
-          if (data == null)
+          if (data == null) {
             return PortalStatePanel(
               message: state.errorMessage ?? strings.noData,
               isError: state.errorMessage != null,
               onRetry: context.read<SyllabusCubit>().load,
             );
+          }
           final cubit = context.read<SyllabusCubit>();
           return ListView(
             padding: const EdgeInsets.all(AppDimens.portalPageInset),
@@ -122,8 +124,9 @@ class SyllabusScreen extends StatelessWidget {
                     AttachmentTile(
                       name: attachment.fileName,
                       kind: attachment.kind.label(strings),
-                      size: '',
-                      isDownloading: state.openingAttachmentId == attachment.id,
+                      size: formatFileSize(attachment.sizeBytes, strings),
+                      isDownloading:
+                          state.openingAttachmentId == attachment.fileName,
                       progress: state.downloadProgress,
                       onOpen: state.openingAttachmentId == null
                           ? () => cubit.openAttachment(attachment)
@@ -132,16 +135,56 @@ class SyllabusScreen extends StatelessWidget {
                 ],
               ),
               for (final section in [
-                (id: 'course-description', title: strings.courseDescription, content: data.courseDescription),
-                (id: 'objectives', title: strings.objectives, content: data.objectives),
-                (id: 'student-duties', title: strings.studentDuties, content: data.studentDuties),
-                (id: 'teaching-methods', title: strings.teachingMethods, content: data.teachingMethods),
-                (id: 'time-allocation', title: strings.timeAllocation, content: data.timeAllocation),
-                (id: 'lecturers', title: strings.lecturers, content: data.lecturers),
-                (id: 'primary-references', title: strings.primaryReferences, content: data.primaryReferences),
-                (id: 'references', title: strings.references, content: data.references),
-                (id: 'academic-ethics', title: strings.academicEthics, content: data.academicEthics),
-                (id: 'other-content', title: strings.otherContent, content: data.otherContent),
+                (
+                  id: 'course-description',
+                  title: strings.courseDescription,
+                  content: data.courseDescription,
+                ),
+                (
+                  id: 'objectives',
+                  title: strings.objectives,
+                  content: data.objectives,
+                ),
+                (
+                  id: 'student-duties',
+                  title: strings.studentDuties,
+                  content: data.studentDuties,
+                ),
+                (
+                  id: 'teaching-methods',
+                  title: strings.teachingMethods,
+                  content: data.teachingMethods,
+                ),
+                (
+                  id: 'time-allocation',
+                  title: strings.timeAllocation,
+                  content: data.timeAllocation,
+                ),
+                (
+                  id: 'lecturers',
+                  title: strings.lecturers,
+                  content: data.lecturers,
+                ),
+                (
+                  id: 'primary-references',
+                  title: strings.primaryReferences,
+                  content: data.primaryReferences,
+                ),
+                (
+                  id: 'references',
+                  title: strings.references,
+                  content: data.references,
+                ),
+                (
+                  id: 'academic-ethics',
+                  title: strings.academicEthics,
+                  content: data.academicEthics,
+                ),
+                (
+                  id: 'other-content',
+                  title: strings.otherContent,
+                  content: data.otherContent,
+                ),
               ])
                 if (hasSyllabusContent(section.content))
                   PortalDisclosure(

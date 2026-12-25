@@ -8,7 +8,6 @@ import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/widgets/loading_skeleton.dart';
 import '../../../auth/presentation/session/session_cubit.dart';
 import '../../../auth/presentation/session/session_state.dart';
-import '../../../portal/domain/model/enrollment_type.dart';
 import '../../../portal/presentation/context/portal_context_cubit.dart';
 import '../../../portal/presentation/context/portal_context_state.dart';
 import '../components/profile_hero.dart';
@@ -55,11 +54,7 @@ class ProfileScreen extends StatelessWidget {
             bottom: false,
             child: BlocBuilder<PortalContextCubit, PortalContextState>(
               builder: (context, portal) {
-                final student = portal.overview?.student;
-                final programs = portal.overview?.programs ?? const [];
-                final primary = programs
-                    .where((p) => p.enrollmentType == EnrollmentType.primary)
-                    .firstOrNull;
+                final program = portal.selectedProgram;
                 final missing = portal.isLoading
                     ? strings.loading
                     : strings.noValue;
@@ -85,10 +80,10 @@ class ProfileScreen extends StatelessWidget {
                     ProfileSectionCard(
                       title: strings.academicInfo,
                       rows: [
-                        (strings.studentCode, student?.studentCode ?? missing),
-                        (strings.major, student?.major ?? missing),
-                        (strings.cohort, student?.cohortCode ?? missing),
-                        (strings.programShort, primary?.programName ?? missing),
+                        (strings.studentCode, user.userCode),
+                        (strings.major, program?.majorName ?? missing),
+                        (strings.cohort, portal.selectedCohortCode ?? missing),
+                        (strings.programShort, program?.programName ?? missing),
                         (
                           strings.office365Account,
                           user.email ?? strings.noValue,

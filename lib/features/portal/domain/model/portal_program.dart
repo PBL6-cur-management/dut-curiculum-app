@@ -1,42 +1,47 @@
 import 'package:equatable/equatable.dart';
-import 'enrollment_type.dart';
 
 class PortalProgram extends Equatable {
   const PortalProgram({
-    required this.programId,
     required this.programCode,
     required this.programName,
-    required this.enrollmentType,
+    required this.majorCode,
+    required this.majorName,
+    required this.facultyCode,
+    required this.facultyName,
     required this.versionNumber,
+    required this.versionStatus,
     required this.decisionNumber,
-    this.trackId,
-    this.trackCode,
-    this.trackName,
-    this.enrolledTrackId,
+    required this.effectiveSemesterCode,
+    required this.totalCredits,
+    this.trackCount = 0,
   });
 
-  final String programId;
   final String programCode;
   final String programName;
-  final EnrollmentType enrollmentType;
-  final String? versionNumber;
+  final String majorCode;
+  final String majorName;
+  final String facultyCode;
+  final String facultyName;
+  final String versionNumber;
+  final String versionStatus;
   final String? decisionNumber;
-  final String? trackId;
-  final String? trackCode;
-  final String? trackName;
-  final String? enrolledTrackId;
+  final String? effectiveSemesterCode;
+  final String totalCredits;
+  final int trackCount;
 
   @override
   List<Object?> get props => [
-    programId,
     programCode,
     programName,
-    enrollmentType,
+    majorCode,
+    majorName,
+    facultyCode,
+    facultyName,
     versionNumber,
+    versionStatus,
     decisionNumber,
-    trackId,
-    trackCode,
-    trackName,
-    enrolledTrackId,
+    effectiveSemesterCode,
+    totalCredits,
+    trackCount,
   ];
 }

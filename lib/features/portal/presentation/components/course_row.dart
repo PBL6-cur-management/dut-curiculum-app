@@ -5,7 +5,6 @@ import '../../../../common/theme/app_colors.dart';
 import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/utils/decimal_format.dart';
 import '../../domain/model/curriculum_course.dart';
-import 'course_state_chip.dart';
 import 'portal_labels.dart';
 
 class CourseRow extends StatefulWidget {
@@ -13,13 +12,11 @@ class CourseRow extends StatefulWidget {
     super.key,
     required this.course,
     required this.details,
-    required this.onDetails,
     required this.onSyllabus,
   });
 
   final CurriculumCourse course;
   final Widget details;
-  final VoidCallback onDetails;
   final VoidCallback? onSyllabus;
 
   @override
@@ -29,10 +26,7 @@ class CourseRow extends StatefulWidget {
 class _CourseRowState extends State<CourseRow> {
   var _expanded = false;
 
-  void _toggle() {
-    setState(() => _expanded = !_expanded);
-    if (_expanded) widget.onDetails();
-  }
+  void _toggle() => setState(() => _expanded = !_expanded);
 
   static const _meta = TextStyle(
     fontSize: AppDimens.portalMetaSize,
@@ -45,9 +39,6 @@ class _CourseRowState extends State<CourseRow> {
     final strings = AppLocalizations.of(context);
     final course = widget.course;
     final onSyllabus = widget.onSyllabus;
-    final tag = course.state.tag(strings);
-    final score = course.score10;
-    final letter = course.letterGrade;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppDimens.portalSpaceMd),
       child: Material(
@@ -61,28 +52,24 @@ class _CourseRowState extends State<CourseRow> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Wrap(
+                  spacing: AppDimens.portalSpaceSm,
+                  runSpacing: AppDimens.portalSpaceXs,
                   children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: AppDimens.portalSpaceSm,
-                        children: [
-                          Text(course.courseCode, style: _meta),
-                          const Text(_separator, style: _meta),
-                          Text(
-                            strings.creditsLong(formatDecimal(course.credits)),
-                            style: _meta,
-                          ),
-                          if (course.isElective) ...[
-                            const Text(_separator, style: _meta),
-                            Text(strings.elective, style: _meta),
-                          ],
-                        ],
-                      ),
+                    Text(course.courseCode, style: _meta),
+                    const Text(_separator, style: _meta),
+                    Text(
+                      strings.creditsLong(formatDecimal(course.credits)),
+                      style: _meta,
                     ),
-                    const SizedBox(width: AppDimens.portalSpaceSm),
-                    CourseStateChip(label: tag.label, color: tag.color),
+                    if (course.isElective) ...[
+                      const Text(_separator, style: _meta),
+                      Text(strings.elective, style: _meta),
+                    ],
+                    if (course.trackName != null) ...[
+                      const Text(_separator, style: _meta),
+                      Text(course.trackName!, style: _meta),
+                    ],
                   ],
                 ),
                 const SizedBox(height: AppDimens.portalSpaceSm),
@@ -94,14 +81,19 @@ class _CourseRowState extends State<CourseRow> {
                     color: AppColors.brand,
                   ),
                 ),
-                if (score != null && letter != null) ...[
+                if (course.requisites.isNotEmpty) ...[
                   const SizedBox(height: AppDimens.portalSpaceXs),
-                  Text(
-                    strings.scoreWithLetter(formatDecimal(score), letter),
-                    style: const TextStyle(
-                      fontSize: AppDimens.portalMetaSize,
-                      color: AppColors.textPrimary,
-                    ),
+                  Wrap(
+                    spacing: AppDimens.portalSpaceXs,
+                    runSpacing: AppDimens.portalSpaceXs,
+                    children: [
+                      for (final req in course.requisites)
+                        _RequisitePill(
+                          label:
+                              '${req.type.tag(strings).label}: ${req.sourceCourseCode}',
+                          color: req.type.tag(strings).color,
+                        ),
+                    ],
                   ),
                 ],
                 AnimatedSize(
@@ -152,4 +144,28 @@ class _CourseRowState extends State<CourseRow> {
       ),
     );
   }
+}
+
+class _RequisitePill extends StatelessWidget {
+  const _RequisitePill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppDimens.portalPillRadius),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(
+        fontSize: AppDimens.portalMetaSize - 1,
+        fontWeight: FontWeight.w500,
+        color: color,
+      ),
+    ),
+  );
 }

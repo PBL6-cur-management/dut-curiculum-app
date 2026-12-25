@@ -1,29 +1,154 @@
 {
-    "programName":  "Chương trình mẫu",
-    "totalCredits":  "120.00",
-    "versionNumber":  "1.0",
-    "terms":  [
-                  {
-                      "plannedSemester":  1,
-                      "credits":  "3.00",
-                      "courses":  [
-                                      {
-                                          "isElective":  false,
-                                          "attemptCount":  2,
-                                          "blockSymbol":  "CS",
-                                          "state":  "IN_PROGRESS",
-                                          "hasSyllabus":  true,
-                                          "credits":  "3.00",
-                                          "groupName":  null,
-                                          "itemId":  "item-1",
-                                          "score10":  "7.50",
-                                          "courseName":  "Học phần mẫu",
-                                          "courseCode":  "SYN101",
-                                          "score4":  "3.00",
-                                          "letterGrade":  "B"
-                                      }
-                                  ]
-                  }
-              ],
-    "decisionNumber":  null
+  "meta": {
+    "apiVersion": "v1",
+    "evaluatedAt": "2026-12-25T05:00:00.000Z"
+  },
+  "programCode": "CNTT-KS-K26",
+  "programName": "Kỹ sư Công nghệ Thông tin K26",
+  "majorCode": "7480201",
+  "majorName": "Công nghệ Thông tin",
+  "versionNumber": "1.0",
+  "status": "ACTIVE",
+  "decisionNumber": "1620/QĐ-ĐHBK",
+  "semesterCount": 9,
+  "totalCredits": "155",
+  "compulsoryCredits": "125",
+  "electiveCredits": "30",
+  "publishedAt": "2026-08-01T00:00:00.000Z",
+  "effectiveSemesterCode": "2610",
+  "tracks": [
+    {
+      "trackCode": "CNPM",
+      "trackName": "Công nghệ phần mềm",
+      "englishName": null,
+      "description": "Định hướng kỹ thuật phần mềm",
+      "sortOrder": 1,
+      "compulsoryCredits": "125",
+      "electiveCredits": "30"
+    },
+    {
+      "trackCode": "HTTT",
+      "trackName": "Hệ thống thông tin",
+      "englishName": null,
+      "description": "Định hướng hệ thống thông tin",
+      "sortOrder": 2,
+      "compulsoryCredits": "125",
+      "electiveCredits": "30"
+    }
+  ],
+  "electiveGroups": [
+    {
+      "groupCode": "TC-CNPM",
+      "groupName": "Tự chọn Công nghệ phần mềm",
+      "minCredits": "6",
+      "minCourses": 2
+    }
+  ],
+  "plos": [
+    {
+      "ploCode": "PLO1",
+      "description": "Vận dụng kiến thức toán học, khoa học tự nhiên và kỹ thuật vào bài toán CNTT.",
+      "competencyGroup": "Kiến thức chuyên môn",
+      "sortOrder": 1
+    },
+    {
+      "ploCode": "PLO2",
+      "description": "Thiết kế, xây dựng và kiểm thử hệ thống phần mềm đáp ứng yêu cầu thực tế.",
+      "competencyGroup": "Kỹ năng nghề nghiệp",
+      "sortOrder": 2
+    }
+  ],
+  "semesters": [
+    {
+      "plannedSemester": 1,
+      "items": [
+        {
+          "trackCode": null,
+          "trackName": null,
+          "course": {
+            "courseCode": "1025060",
+            "courseName": "Kỹ thuật lập trình"
+          },
+          "credits": "3",
+          "sortOrder": 1,
+          "blockSymbol": "CSN",
+          "isElective": false,
+          "electiveGroupCode": null,
+          "electiveGroupName": null,
+          "htDa": false,
+          "tqDa": false,
+          "minStudiedScore": null,
+          "minTransferScore": null,
+          "note": null,
+          "hasSyllabus": true,
+          "requisites": []
+        },
+        {
+          "trackCode": "CNPM",
+          "trackName": "Công nghệ phần mềm",
+          "course": {
+            "courseCode": "1025070",
+            "courseName": "Kiến trúc phần mềm"
+          },
+          "credits": "3",
+          "sortOrder": 2,
+          "blockSymbol": "CN",
+          "isElective": true,
+          "electiveGroupCode": "TC-CNPM",
+          "electiveGroupName": "Tự chọn Công nghệ phần mềm",
+          "htDa": true,
+          "tqDa": false,
+          "minStudiedScore": null,
+          "minTransferScore": null,
+          "note": "Học phần chuyên sâu định hướng CNPM",
+          "hasSyllabus": true,
+          "requisites": [
+            {
+              "sourceCourse": {
+                "courseCode": "1025060",
+                "courseName": "Kỹ thuật lập trình"
+              },
+              "relationType": "PREREQUISITE",
+              "minScore": "4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "plannedSemester": 2,
+      "items": [
+        {
+          "trackCode": "HTTT",
+          "trackName": "Hệ thống thông tin",
+          "course": {
+            "courseCode": "1025080",
+            "courseName": "Kho dữ liệu"
+          },
+          "credits": "3",
+          "sortOrder": 1,
+          "blockSymbol": "CN",
+          "isElective": false,
+          "electiveGroupCode": null,
+          "electiveGroupName": null,
+          "htDa": false,
+          "tqDa": false,
+          "minStudiedScore": null,
+          "minTransferScore": null,
+          "note": null,
+          "hasSyllabus": false,
+          "requisites": [
+            {
+              "sourceCourse": {
+                "courseCode": "1025060",
+                "courseName": "Kỹ thuật lập trình"
+              },
+              "relationType": "PRIOR",
+              "minScore": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

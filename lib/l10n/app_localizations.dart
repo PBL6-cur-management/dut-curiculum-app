@@ -1650,6 +1650,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thông tin liên hệ'**
   String get contact;
+
+  /// No description provided for @missingApiKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu khóa tích hợp DDUT_API_KEY. Hãy cấu hình trong tệp .env và khởi động lại.'**
+  String get missingApiKey;
+
+  /// No description provided for @allCohorts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả khóa'**
+  String get allCohorts;
+
+  /// No description provided for @selectCohort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khóa tuyển sinh'**
+  String get selectCohort;
+
+  /// No description provided for @selectProgram.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chương trình đào tạo'**
+  String get selectProgram;
+
+  /// No description provided for @searchProgramHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm mã hoặc tên CTĐT (vd CNTT-KS-K26)'**
+  String get searchProgramHint;
+
+  /// No description provided for @noProgramsFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy chương trình đào tạo phù hợp.'**
+  String get noProgramsFound;
+
+  /// No description provided for @courseFilterCompulsory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc'**
+  String get courseFilterCompulsory;
+
+  /// No description provided for @courseFilterElective.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự chọn'**
+  String get courseFilterElective;
+
+  /// No description provided for @courseFilterHasSyllabus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có đề cương'**
+  String get courseFilterHasSyllabus;
+
+  /// No description provided for @prerequisiteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiên quyết'**
+  String get prerequisiteLabel;
+
+  /// No description provided for @priorLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học trước'**
+  String get priorLabel;
+
+  /// No description provided for @corequisiteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Song hành'**
+  String get corequisiteLabel;
+
+  /// No description provided for @requisitesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều kiện học phần'**
+  String get requisitesTitle;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get noteLabel;
+
+  /// No description provided for @minScoreShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'điểm ≥ {score}'**
+  String minScoreShort(String score);
+
+  /// No description provided for @htDaLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học trước ĐA'**
+  String get htDaLabel;
+
+  /// No description provided for @tqDaLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiên quyết ĐA'**
+  String get tqDaLabel;
+
+  /// No description provided for @compulsoryAndElectiveSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc: {compulsory} TC · Tự chọn: {elective} TC'**
+  String compulsoryAndElectiveSummary(String compulsory, String elective);
 }
 
 class _AppLocalizationsDelegate

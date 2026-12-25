@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "apiVersion": "v1",
+    "evaluatedAt": "2026-12-25T05:00:00.000Z"
+  },
+  "cohortCode": "K2026",
+  "semesterCode": "2610",
+  "items": [
+    {
+      "programCode": "CNTT-KS-K26",
+      "programName": "Kỹ sư Công nghệ Thông tin K26",
+      "majorCode": "7480201",
+      "majorName": "Công nghệ Thông tin",
+      "facultyCode": "102",
+      "facultyName": "Khoa Công nghệ Thông tin",
+      "versionNumber": "1.0",
+      "versionStatus": "ACTIVE",
+      "decisionNumber": "1620/QĐ-ĐHBK",
+      "effectiveSemesterCode": "2610",
+      "totalCredits": "155",
+      "trackCount": 2
+    },
+    {
+      "programCode": "CNTT-CN-CNPM",
+      "programName": "Cử nhân Công nghệ Phần mềm",
+      "majorCode": "7480201",
+      "majorName": "Công nghệ Thông tin",
+      "facultyCode": "102",
+      "facultyName": "Khoa Công nghệ Thông tin",
+      "versionNumber": "4.0",
+      "versionStatus": "ACTIVE",
+      "decisionNumber": "1619/QĐ-ĐHBK",
+      "effectiveSemesterCode": "2610",
+      "totalCredits": "130",
+      "trackCount": 0
+    }
+  ],
+  "total": 2,
+  "page": 1,
+  "pageSize": 50
+}

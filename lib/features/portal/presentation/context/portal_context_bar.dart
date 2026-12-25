@@ -5,8 +5,8 @@ import 'package:dut_curriculum_app/l10n/app_localizations.dart';
 import '../../../../common/theme/app_colors.dart';
 import '../../../../common/theme/app_dimens.dart';
 import 'portal_context_cubit.dart';
-import 'portal_context_state.dart';
 import 'portal_context_sheet.dart';
+import 'portal_context_state.dart';
 
 class PortalContextBar extends StatelessWidget {
   const PortalContextBar({super.key, this.onBeforeChange});
@@ -75,18 +75,25 @@ class PortalContextBar extends StatelessWidget {
                                 Wrap(
                                   spacing: AppDimens.portalSpaceSm,
                                   children: [
+                                    if (state.selectedCohortCode != null) ...[
+                                      Text(
+                                        state.selectedCohortCode!,
+                                        style: _meta,
+                                      ),
+                                      const Text(_separator, style: _meta),
+                                    ],
                                     Text(
-                                      state.overview?.semester?.code ??
+                                      state.selectedSemester?.code ??
                                           strings.emptyValue,
                                       style: _meta,
                                     ),
                                     const Text(_separator, style: _meta),
                                     Text(
-                                      program?.versionNumber == null
+                                      program == null
                                           ? strings.noVersion
                                           : strings.fieldValue(
                                               strings.version,
-                                              program!.versionNumber!,
+                                              program.versionNumber,
                                             ),
                                       style: _meta,
                                     ),

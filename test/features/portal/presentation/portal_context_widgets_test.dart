@@ -178,6 +178,8 @@ void main() {
       await tester.tap(find.byType(PortalContextBar));
       await tester.pumpAndSettle();
       expect(find.byType(PortalContextSheet), findsOneWidget);
+      await tester.ensureVisible(find.text(alternate.programName).last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text(alternate.programName).last);
       await tester.pumpAndSettle();
 

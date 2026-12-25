@@ -40,23 +40,32 @@ void main() {
     );
   }
 
-  testWidgets('renders credit summary, track filters, requisites, and no grade shortcuts', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      CurriculumState(isLoading: false, data: curriculumSample()),
-    );
-    final strings = await loadStrings();
+  testWidgets(
+    'renders credit summary, track filters, elective group rules, requisites, and no grade shortcuts',
+    (tester) async {
+      await pump(
+        tester,
+        CurriculumState(isLoading: false, data: curriculumSample()),
+      );
+      final strings = await loadStrings();
 
-    expect(find.byType(CreditSummaryPanel), findsOneWidget);
-    expect(find.text(strings.plos), findsOneWidget);
-    expect(find.text(strings.shortcutProgress), findsNothing);
-    expect(find.text(strings.shortcutGraduation), findsNothing);
-    expect(find.text('Công nghệ phần mềm'), findsWidgets);
-    expect(find.byType(CourseRow), findsWidgets);
-    expect(find.text('Tiên quyết: 1025060'), findsOneWidget);
-  });
+      expect(find.byType(CreditSummaryPanel), findsOneWidget);
+      expect(find.text(strings.plos), findsOneWidget);
+      expect(find.text(strings.shortcutProgress), findsNothing);
+      expect(find.text(strings.shortcutGraduation), findsNothing);
+      expect(find.text('Công nghệ phần mềm'), findsWidgets);
+      expect(find.byType(CourseRow), findsWidgets);
+      expect(find.text('Tiên quyết: 1025060'), findsOneWidget);
+      expect(
+        find.text(
+          strings.electiveGroupRequirement(
+            '${strings.electiveGroupMinCredits('6')} \u00b7 ${strings.electiveGroupMinCourses(2)}',
+          ),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('error state retries cleanly', (tester) async {
     await pump(

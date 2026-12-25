@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
 import 'portal_card.dart';
 
@@ -13,7 +14,10 @@ class WeekList extends StatelessWidget {
       children: [
         for (final (index, item) in items.indexed) ...[
           if (index > 0) const Divider(),
-          ListTile(title: Text(item.label), subtitle: Text(item.content)),
+          ListTile(
+            title: Text(item.label),
+            subtitle: HtmlWidget(item.content),
+          ),
         ],
       ],
     ),

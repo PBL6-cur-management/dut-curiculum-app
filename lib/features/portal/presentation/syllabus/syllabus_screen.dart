@@ -6,7 +6,6 @@ import 'package:dut_curriculum_app/l10n/app_localizations.dart';
 import '../../../../common/routes/route_paths.dart';
 import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/utils/decimal_format.dart';
-import '../../../../common/utils/file_size_format.dart';
 import '../../../../common/widgets/loading_skeleton.dart';
 import '../components/assessment_table.dart';
 import '../components/attachment_tile.dart';
@@ -124,7 +123,7 @@ class SyllabusScreen extends StatelessWidget {
                     AttachmentTile(
                       name: attachment.fileName,
                       kind: attachment.kind.label(strings),
-                      size: formatFileSize(attachment.sizeBytes, strings),
+                      size: attachment.sizeBytes,
                       isDownloading:
                           state.openingAttachmentId == attachment.fileName,
                       progress: state.downloadProgress,
@@ -134,7 +133,8 @@ class SyllabusScreen extends StatelessWidget {
                     ),
                 ],
               ),
-              for (final section in [
+              for (final section
+                  in <({String id, String title, Object? content})>[
                 (
                   id: 'course-description',
                   title: strings.courseDescription,

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'curriculum_term.dart';
 import 'curriculum_track.dart';
+import 'elective_group.dart';
 import 'plo.dart';
 
 class Curriculum extends Equatable {
@@ -17,6 +18,7 @@ class Curriculum extends Equatable {
     required this.electiveCredits,
     required this.terms,
     this.tracks = const [],
+    this.electiveGroups = const [],
     this.plos = const [],
   });
 
@@ -31,6 +33,7 @@ class Curriculum extends Equatable {
   final String electiveCredits;
   final List<CurriculumTerm> terms;
   final List<CurriculumTrack> tracks;
+  final List<ElectiveGroup> electiveGroups;
   final List<Plo> plos;
 
   @override
@@ -46,6 +49,7 @@ class Curriculum extends Equatable {
     electiveCredits,
     terms,
     tracks,
+    electiveGroups,
     plos,
   ];
 }

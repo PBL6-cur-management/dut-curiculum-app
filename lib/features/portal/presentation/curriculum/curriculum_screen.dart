@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:dut_curriculum_app/l10n/app_localizations.dart';
 
 import '../../../../common/routes/route_paths.dart';
+import '../../../../common/theme/app_colors.dart';
 import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/utils/decimal_format.dart';
 import '../../../../common/widgets/loading_skeleton.dart';
+import '../../domain/model/curriculum.dart';
 import '../../domain/model/curriculum_course.dart';
+import '../../domain/model/elective_group.dart';
 import '../components/course_filter_bar.dart';
 import '../components/course_row.dart';
 import '../components/credit_summary_panel.dart';
@@ -41,6 +44,7 @@ class CurriculumScreen extends StatelessWidget {
           }
           final data = state.data;
           if (data == null) return PortalStatePanel(message: strings.noData);
+          final selectedTrack = state.selectedTrack;
           return ListView(
             padding: const EdgeInsets.all(AppDimens.portalPageInset),
             children: [
@@ -54,8 +58,10 @@ class CurriculumScreen extends StatelessWidget {
               const SizedBox(height: AppDimens.portalSpaceMd),
               CreditSummaryPanel(
                 total: data.totalCredits,
-                compulsory: data.compulsoryCredits,
-                elective: data.electiveCredits,
+                compulsory:
+                    selectedTrack?.compulsoryCredits ?? data.compulsoryCredits,
+                elective:
+                    selectedTrack?.electiveCredits ?? data.electiveCredits,
               ),
               const SizedBox(height: AppDimens.portalSpaceMd),
               if (data.tracks.isNotEmpty) ...[
@@ -152,15 +158,20 @@ class CurriculumScreen extends StatelessWidget {
                             .map((course) => course.groupName)
                             .whereType<String>()
                             .where((group) => group.trim().isNotEmpty)
-                            .toSet()) ...[
-                      PortalSectionHeader(title: group),
-                      Text(strings.portalChooseWithinGroup),
-                      for (final course in term.courses.where(
-                        (course) =>
-                            course.isElective && course.groupName == group,
-                      ))
-                        _course(context, course),
-                    ],
+                            .toSet())
+                      ..._electiveGroupWidgets(
+                        context,
+                        strings,
+                        data,
+                        group,
+                        term.courses
+                            .where(
+                              (course) =>
+                                  course.isElective &&
+                                  course.groupName == group,
+                            )
+                            .toList(),
+                      ),
                   ],
                 ),
             ],
@@ -168,6 +179,56 @@ class CurriculumScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  List<Widget> _electiveGroupWidgets(
+    BuildContext context,
+    AppLocalizations strings,
+    Curriculum data,
+    String groupName,
+    List<CurriculumCourse> groupCourses,
+  ) {
+    final meta = _findElectiveGroup(data, groupCourses, groupName);
+    final minCredits = meta?.minCredits?.trim();
+    final minCourses = meta?.minCourses;
+    final requirements = <String>[
+      if (minCredits != null && minCredits.isNotEmpty)
+        strings.electiveGroupMinCredits(formatDecimal(minCredits)),
+      if (minCourses != null && minCourses > 0)
+        strings.electiveGroupMinCourses(minCourses),
+    ];
+    return [
+      PortalSectionHeader(title: groupName),
+      Text(strings.portalChooseWithinGroup),
+      if (requirements.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppDimens.portalSpaceXs),
+          child: Text(
+            strings.electiveGroupRequirement(requirements.join(' \u00b7 ')),
+            style: const TextStyle(
+              fontSize: AppDimens.portalMetaSize,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      for (final course in groupCourses) _course(context, course),
+    ];
+  }
+
+  ElectiveGroup? _findElectiveGroup(
+    Curriculum data,
+    List<CurriculumCourse> groupCourses,
+    String groupName,
+  ) {
+    final code = groupCourses
+        .map((course) => course.groupCode)
+        .whereType<String>()
+        .firstOrNull;
+    for (final group in data.electiveGroups) {
+      if (code != null && group.code == code) return group;
+      if (group.name == groupName) return group;
+    }
+    return null;
   }
 
   Widget _course(BuildContext context, CurriculumCourse course) => CourseRow(

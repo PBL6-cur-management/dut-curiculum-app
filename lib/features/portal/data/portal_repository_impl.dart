@@ -47,13 +47,15 @@ class PortalRepositoryImpl implements PortalRepository {
     String? cohortCode,
     String? semesterCode,
     String? search,
+    int page = 1,
   }) async {
-    final page = await _api.programs(
+    final result = await _api.programs(
       cohortCode: cohortCode,
       semesterCode: semesterCode,
       search: search,
+      page: page,
     );
-    return (items: page.items, total: page.total);
+    return (items: result.items, total: result.total);
   }
 
   @override
@@ -86,12 +88,14 @@ class PortalRepositoryImpl implements PortalRepository {
     String courseCode,
     SyllabusAttachment attachment, {
     String? trackCode,
+    int? revisionNumber,
     void Function(int received, int total)? onProgress,
   }) => _api.downloadAttachment(
     context,
     courseCode,
     attachment,
     trackCode: trackCode,
+    revisionNumber: revisionNumber,
     onProgress: onProgress,
   );
 }

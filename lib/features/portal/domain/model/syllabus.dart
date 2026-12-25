@@ -4,6 +4,66 @@ import 'syllabus_attachment.dart';
 import 'syllabus_clo.dart';
 import 'syllabus_week.dart';
 
+class SyllabusLecturer extends Equatable {
+  const SyllabusLecturer({
+    required this.fullName,
+    this.email,
+    this.department,
+    this.isPrimary = false,
+  });
+
+  final String fullName;
+  final String? email;
+  final String? department;
+  final bool isPrimary;
+
+  bool get hasContent =>
+      fullName.trim().isNotEmpty ||
+      (email?.trim().isNotEmpty ?? false) ||
+      (department?.trim().isNotEmpty ?? false);
+
+  @override
+  List<Object?> get props => [fullName, email, department, isPrimary];
+}
+
+class SyllabusTimeAllocation extends Equatable {
+  const SyllabusTimeAllocation({
+    this.theory,
+    this.pbl,
+    this.practice,
+    this.internship,
+    this.project,
+    this.selfStudy,
+  });
+
+  final String? theory;
+  final String? pbl;
+  final String? practice;
+  final String? internship;
+  final String? project;
+  final String? selfStudy;
+
+  bool get isEmpty =>
+      theory == null &&
+      pbl == null &&
+      practice == null &&
+      internship == null &&
+      project == null &&
+      selfStudy == null;
+
+  bool get isNotEmpty => !isEmpty;
+
+  @override
+  List<Object?> get props => [
+    theory,
+    pbl,
+    practice,
+    internship,
+    project,
+    selfStudy,
+  ];
+}
+
 class Syllabus extends Equatable {
   const Syllabus({
     required this.courseCode,
@@ -25,7 +85,7 @@ class Syllabus extends Equatable {
     this.otherContent,
     this.studentDuties,
     this.timeAllocation,
-    this.lecturers,
+    this.lecturers = const [],
   });
 
   final String courseCode;
@@ -42,8 +102,8 @@ class Syllabus extends Equatable {
   final String? academicEthics;
   final String? otherContent;
   final String? studentDuties;
-  final Object? timeAllocation;
-  final Object? lecturers;
+  final SyllabusTimeAllocation? timeAllocation;
+  final List<SyllabusLecturer> lecturers;
   final List<SyllabusClo> clos;
   final List<SyllabusWeek> weeks;
   final List<SyllabusAssessment> assessments;

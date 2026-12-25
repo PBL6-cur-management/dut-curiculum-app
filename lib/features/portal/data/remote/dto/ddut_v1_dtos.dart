@@ -1,4 +1,5 @@
 import '../../../../../common/extensions/date_parsing.dart';
+import '../../../../../core/network/api_config.dart';
 import '../../../../../core/network/contract_exception.dart';
 import '../../../domain/model/cohort.dart';
 import '../../../domain/model/course_requisite.dart';
@@ -6,6 +7,7 @@ import '../../../domain/model/curriculum.dart';
 import '../../../domain/model/curriculum_course.dart';
 import '../../../domain/model/curriculum_term.dart';
 import '../../../domain/model/curriculum_track.dart';
+import '../../../domain/model/elective_group.dart';
 import '../../../domain/model/material_kind.dart';
 import '../../../domain/model/plo.dart';
 import '../../../domain/model/portal_program.dart';
@@ -32,8 +34,16 @@ String? _optString(Map<String, dynamic> map, String key) {
 int _reqInt(Map<String, dynamic> map, String key) {
   final value = map[key];
   if (value is int) return value;
-  if (value is num) return value.toInt();
+  if (value is num && value == value.truncate()) return value.toInt();
   throw ContractException('$key expected int');
+}
+
+int? _optInt(Map<String, dynamic> map, String key) {
+  final value = map[key];
+  if (value == null) return null;
+  if (value is int) return value;
+  if (value is num && value == value.truncate()) return value.toInt();
+  throw ContractException('$key expected int?');
 }
 
 bool _optBool(Map<String, dynamic> map, String key, {bool fallback = false}) {
@@ -66,6 +76,84 @@ List<Map<String, dynamic>> _optMapList(Map<String, dynamic> map, String key) {
     if (item is Map<String, dynamic>) return item;
     throw ContractException('$key element expected Map');
   }).toList();
+}
+
+String? _optAllocationValue(Map<String, dynamic> map, List<String> keys) {
+  for (final key in keys) {
+    final value = map[key];
+    if (value == null) continue;
+    if (value is num) {
+      return value == value.truncate()
+          ? value.toInt().toString()
+          : value.toString();
+    }
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+  }
+  return null;
+}
+
+String? _optTrimmedString(Map<String, dynamic> map, List<String> keys) {
+  for (final key in keys) {
+    final value = map[key];
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+  }
+  return null;
+}
+
+SyllabusTimeAllocation? _parseTimeAllocation(Object? raw) {
+  if (raw is! Map) return null;
+  final map = <String, dynamic>{
+    for (final MapEntry(:key, :value) in raw.entries)
+      if (key is String) key: value,
+  };
+  final parsed = SyllabusTimeAllocation(
+    theory: _optAllocationValue(map, const [
+      'theory',
+      'theoryHours',
+      'lectureHours',
+    ]),
+    pbl: _optAllocationValue(map, const ['pbl']),
+    practice: _optAllocationValue(map, const [
+      'practice',
+      'practiceHours',
+      'practicalHours',
+      'labHours',
+    ]),
+    internship: _optAllocationValue(map, const ['internship']),
+    project: _optAllocationValue(map, const ['project']),
+    selfStudy: _optAllocationValue(map, const ['selfStudy', 'selfStudyHours']),
+  );
+  return parsed.isEmpty ? null : parsed;
+}
+
+List<SyllabusLecturer> _parseLecturers(Object? raw) {
+  if (raw is! List) return const [];
+  final result = <SyllabusLecturer>[];
+  for (final item in raw) {
+    if (item is! Map) continue;
+    final map = <String, dynamic>{
+      for (final MapEntry(:key, :value) in item.entries)
+        if (key is String) key: value,
+    };
+    final lecturer = SyllabusLecturer(
+      fullName:
+          _optTrimmedString(map, const ['fullName', 'name', 'lecturerName']) ??
+          '',
+      email: _optTrimmedString(map, const ['email']),
+      department: _optTrimmedString(map, const ['department', 'orgUnitName']),
+      isPrimary: map['isPrimary'] == true,
+    );
+    if (lecturer.hasContent) {
+      result.add(lecturer);
+    }
+  }
+  return List.unmodifiable(result);
 }
 
 abstract final class DdutV1Parsers {
@@ -103,6 +191,8 @@ abstract final class DdutV1Parsers {
     String? semesterCode,
     List<PortalProgram> items,
     int total,
+    int page,
+    int pageSize,
   })
   parseProgramCatalog(Map<String, dynamic> body) {
     final items = _reqMapList(body, 'items');
@@ -110,6 +200,8 @@ abstract final class DdutV1Parsers {
       cohortCode: _optString(body, 'cohortCode'),
       semesterCode: _optString(body, 'semesterCode'),
       total: _reqInt(body, 'total'),
+      page: _optInt(body, 'page') ?? 1,
+      pageSize: _optInt(body, 'pageSize') ?? ApiConfig.programCatalogPageSize,
       items: List.unmodifiable(
         items.map(
           (row) => PortalProgram(
@@ -138,7 +230,9 @@ abstract final class DdutV1Parsers {
         (row) => CurriculumTrack(
           code: _reqString(row, 'trackCode'),
           name: _reqString(row, 'trackName'),
+          englishName: _optString(row, 'englishName'),
           description: _optString(row, 'description'),
+          sortOrder: _optInt(row, 'sortOrder'),
           compulsoryCredits: _optString(row, 'compulsoryCredits'),
           electiveCredits: _optString(row, 'electiveCredits'),
         ),
@@ -147,10 +241,17 @@ abstract final class DdutV1Parsers {
     final trackNameByCode = {for (final t in tracks) t.code: t.name};
 
     final groupRows = _optMapList(body, 'electiveGroups');
-    final groupNameByCode = {
-      for (final g in groupRows)
-        _reqString(g, 'groupCode'): _reqString(g, 'groupName'),
-    };
+    final electiveGroups = List<ElectiveGroup>.unmodifiable(
+      groupRows.map(
+        (g) => ElectiveGroup(
+          code: _reqString(g, 'groupCode'),
+          name: _reqString(g, 'groupName'),
+          minCredits: _optString(g, 'minCredits'),
+          minCourses: _optInt(g, 'minCourses'),
+        ),
+      ),
+    );
+    final groupNameByCode = {for (final g in electiveGroups) g.code: g.name};
 
     final semesterRows = _reqMapList(body, 'semesters');
     final terms = List<CurriculumTerm>.unmodifiable(
@@ -236,6 +337,7 @@ abstract final class DdutV1Parsers {
       electiveCredits: _reqString(body, 'electiveCredits'),
       terms: terms,
       tracks: tracks,
+      electiveGroups: electiveGroups,
       plos: plos,
     );
   }
@@ -258,8 +360,8 @@ abstract final class DdutV1Parsers {
       academicEthics: _optString(row, 'academicEthics'),
       otherContent: _optString(row, 'otherContent'),
       studentDuties: _optString(row, 'studentDuties'),
-      timeAllocation: row['timeAllocation'],
-      lecturers: row['lecturers'],
+      timeAllocation: _parseTimeAllocation(row['timeAllocation']),
+      lecturers: _parseLecturers(row['lecturers']),
       clos: List.unmodifiable(
         _optMapList(row, 'clos').map(
           (clo) => SyllabusClo(

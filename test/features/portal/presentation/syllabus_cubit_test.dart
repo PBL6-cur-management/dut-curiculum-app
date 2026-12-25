@@ -45,7 +45,7 @@ void main() {
   );
 
   blocTest<SyllabusCubit, SyllabusState>(
-    'openAttachment downloads via fileName and launches viewer',
+    'openAttachment passes revisionNumber, downloads via fileName, and launches viewer',
     build: () {
       when(
         () => portal.syllabus(portalContext, '1025060', trackCode: null),
@@ -56,10 +56,13 @@ void main() {
           '1025060',
           any(),
           trackCode: null,
+          revisionNumber: 1,
           onProgress: any(named: 'onProgress'),
         ),
       ).thenAnswer((_) async => '/tmp/de-cuong-1025060.pdf');
-      when(() => viewer.open('/tmp/de-cuong-1025060.pdf')).thenAnswer((_) async {});
+      when(
+        () => viewer.open('/tmp/de-cuong-1025060.pdf'),
+      ).thenAnswer((_) async {});
       return SyllabusCubit(portal, viewer, portalContext, syllabusTarget);
     },
     act: (cubit) async {
@@ -67,6 +70,16 @@ void main() {
       await cubit.openAttachment(syllabusSample().attachments.single);
     },
     verify: (_) {
+      verify(
+        () => portal.downloadAttachment(
+          portalContext,
+          '1025060',
+          any(),
+          trackCode: null,
+          revisionNumber: 1,
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1);
       verify(() => viewer.open('/tmp/de-cuong-1025060.pdf')).called(1);
     },
   );

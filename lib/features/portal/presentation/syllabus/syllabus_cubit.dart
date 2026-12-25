@@ -63,6 +63,7 @@ class SyllabusCubit extends Cubit<SyllabusState> {
         target.courseCode,
         attachment,
         trackCode: target.trackCode,
+        revisionNumber: data.revisionNumber,
         onProgress: (received, total) {
           if (!isClosed) {
             emit(

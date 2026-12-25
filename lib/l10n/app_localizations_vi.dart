@@ -935,4 +935,51 @@ class AppLocalizationsVi extends AppLocalizations {
   String compulsoryAndElectiveSummary(String compulsory, String elective) {
     return 'Bắt buộc: $compulsory TC · Tự chọn: $elective TC';
   }
+
+  @override
+  String get pblHours => 'PBL';
+
+  @override
+  String get internshipHours => 'Thực tập';
+
+  @override
+  String get projectHours => 'Đồ án';
+
+  @override
+  String get primaryLecturer => 'Giảng viên phụ trách chính';
+
+  @override
+  String get loadMorePrograms => 'Tải thêm chương trình';
+
+  @override
+  String rateLimitedWithRetry(int seconds) {
+    return 'Hệ thống đang bận, vui lòng thử lại sau $seconds giây.';
+  }
+
+  @override
+  String get rateLimitedGeneric => 'Hệ thống đang bận, vui lòng thử lại sau.';
+
+  @override
+  String get invalidApiBaseUrl =>
+      'Địa chỉ máy chủ API_BASE_URL không hợp lệ.';
+
+  @override
+  String startupErrorWithReason(String reason) {
+    return 'Không thể khởi động ứng dụng: $reason';
+  }
+
+  @override
+  String electiveGroupMinCredits(String credits) {
+    return 'Tối thiểu $credits TC';
+  }
+
+  @override
+  String electiveGroupMinCourses(int count) {
+    return 'Tối thiểu $count học phần';
+  }
+
+  @override
+  String electiveGroupRequirement(String requirement) {
+    return 'Yêu cầu nhóm: $requirement';
+  }
 }

@@ -6,6 +6,7 @@ import '../../../../common/theme/app_colors.dart';
 import '../../../../common/theme/app_dimens.dart';
 import '../../../../common/utils/decimal_format.dart';
 import '../components/course_filter_bar.dart';
+import '../components/portal_state_panel.dart';
 import '../components/portal_theme.dart';
 import 'portal_context_cubit.dart';
 import 'portal_context_state.dart';
@@ -41,7 +42,7 @@ class _PortalContextSheetState extends State<PortalContextSheet> {
   void initState() {
     super.initState();
     _searchController = TextEditingController(
-      text: context.read<PortalContextCubit>().state.searchQuery,
+      text: context.read<PortalContextCubit>().state.activeSearchQuery,
     );
   }
 
@@ -59,12 +60,18 @@ class _PortalContextSheetState extends State<PortalContextSheet> {
     }
   }
 
+  void _submitSearch(PortalContextCubit cubit, String query) {
+    widget.onBeforeChange?.call();
+    cubit.searchPrograms(query);
+  }
+
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<PortalContextCubit, PortalContextState>(
         builder: (context, state) {
           final strings = AppLocalizations.of(context);
           final cubit = context.read<PortalContextCubit>();
+          final controlsEnabled = state.isMetadataReady;
           return SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -111,12 +118,13 @@ class _PortalContextSheetState extends State<PortalContextSheet> {
                   ),
                   const SizedBox(height: AppDimens.portalSpaceXs),
                   CourseFilterBar(
+                    enabled: controlsEnabled,
                     items: [
                       (id: null, label: strings.allCohorts),
-                      for (final cohort in state.cohorts.take(12))
+                      for (final cohort in state.cohorts)
                         (id: cohort.cohortCode, label: cohort.cohortCode),
                     ],
-                    selectedId: state.selectedCohortCode,
+                    selectedId: state.activeCohortCode,
                     onSelected: (code) {
                       widget.onBeforeChange?.call();
                       cubit.selectCohort(code);
@@ -133,11 +141,13 @@ class _PortalContextSheetState extends State<PortalContextSheet> {
                   ),
                   const SizedBox(height: AppDimens.portalSpaceXs),
                   CourseFilterBar(
+                    enabled: controlsEnabled,
                     items: [
-                      for (final semester in state.semesters.take(12))
+                      for (final semester in state.semesters)
                         (id: semester.code, label: semester.code),
                     ],
-                    selectedId: state.selectedSemester?.code,
+                    selectedId:
+                        state.activeSemesterCode ?? state.selectedSemester?.code,
                     onSelected: (code) {
                       if (code == null) return;
                       widget.onBeforeChange?.call();
@@ -156,70 +166,131 @@ class _PortalContextSheetState extends State<PortalContextSheet> {
                   const SizedBox(height: AppDimens.portalSpaceXs),
                   TextField(
                     controller: _searchController,
+                    enabled: controlsEnabled,
+                    maxLength: PortalContextCubit.maxSearchLength,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: strings.searchProgramHint,
                       prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchController.text.isEmpty
+                      suffixIcon: _searchController.text.isEmpty ||
+                              !controlsEnabled
                           ? null
                           : IconButton(
                               onPressed: () {
                                 _searchController.clear();
-                                cubit.searchPrograms('');
+                                _submitSearch(cubit, '');
                                 setState(() {});
                               },
                               icon: const Icon(Icons.clear),
                             ),
                     ),
                     onChanged: (_) => setState(() {}),
-                    onSubmitted: (value) => cubit.searchPrograms(value),
+                    onSubmitted: (value) => _submitSearch(cubit, value),
                   ),
                   const SizedBox(height: AppDimens.portalSpaceSm),
-                  if (state.isLoadingPrograms)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppDimens.portalSpaceMd,
-                      ),
-                      child: LinearProgressIndicator(),
-                    )
-                  else if (state.programs.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppDimens.portalSpaceMd,
-                      ),
-                      child: Text(
-                        strings.noProgramsFound,
-                        style: const TextStyle(color: AppColors.textSecondary),
-                      ),
-                    )
-                  else
-                    for (final program in state.programs)
-                      _Option(
-                        selected:
-                            program.programCode == state.selectedProgramCode,
-                        showCheck: true,
-                        title: program.programName,
-                        lines: [
-                          '${program.programCode} \u00b7 ${program.facultyName}',
-                          '${strings.fieldValue(strings.version, program.versionNumber)} \u00b7 ${strings.creditsValue(formatDecimal(program.totalCredits))}',
-                          if (program.decisionNumber != null)
-                            strings.fieldValue(
-                              strings.decision,
-                              program.decisionNumber!,
-                            ),
-                        ],
-                        onTap: () => _selectProgram(
-                          context,
-                          program.programCode != state.selectedProgramCode,
-                          () => cubit.selectProgram(program.programCode),
-                        ),
-                      ),
+                  _ProgramResultsSection(
+                    state: state,
+                    strings: strings,
+                    onRetry: cubit.retryPrograms,
+                    onLoadMore: cubit.loadMorePrograms,
+                    onSelectProgram: (programCode) => _selectProgram(
+                      context,
+                      programCode != state.selectedProgramCode,
+                      () => cubit.selectProgram(programCode),
+                    ),
+                  ),
                 ],
               ),
             ),
           );
         },
       );
+}
+
+class _ProgramResultsSection extends StatelessWidget {
+  const _ProgramResultsSection({
+    required this.state,
+    required this.strings,
+    required this.onRetry,
+    required this.onLoadMore,
+    required this.onSelectProgram,
+  });
+
+  final PortalContextState state;
+  final AppLocalizations strings;
+  final VoidCallback onRetry;
+  final VoidCallback onLoadMore;
+  final ValueChanged<String> onSelectProgram;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.isLoading || state.isLoadingPrograms) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppDimens.portalSpaceMd),
+        child: LinearProgressIndicator(),
+      );
+    }
+    if (state.hasPendingFilter && state.programsErrorMessage != null) {
+      return PortalStatePanel(
+        message: state.programsErrorMessage!,
+        isError: true,
+        onRetry: onRetry,
+      );
+    }
+    if (state.errorMessage != null && state.programs.isEmpty) {
+      return PortalStatePanel(
+        message: state.errorMessage!,
+        isError: true,
+        onRetry: onRetry,
+      );
+    }
+    if (state.programs.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppDimens.portalSpaceMd),
+        child: Text(
+          strings.noProgramsFound,
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final program in state.programs)
+          _Option(
+            selected: program.programCode == state.selectedProgramCode,
+            showCheck: true,
+            title: program.programName,
+            lines: [
+              '${program.programCode} \u00b7 ${program.facultyName}',
+              '${strings.fieldValue(strings.version, program.versionNumber)} \u00b7 ${strings.creditsValue(formatDecimal(program.totalCredits))}',
+              if (program.decisionNumber != null)
+                strings.fieldValue(strings.decision, program.decisionNumber!),
+            ],
+            onTap: () => onSelectProgram(program.programCode),
+          ),
+        if (state.programsErrorMessage != null)
+          PortalStatePanel(
+            message: state.programsErrorMessage!,
+            isError: true,
+            onRetry: onRetry,
+          )
+        else if (state.isLoadingMorePrograms)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppDimens.portalSpaceMd),
+            child: LinearProgressIndicator(),
+          )
+        else if (state.hasMorePrograms)
+          Padding(
+            padding: const EdgeInsets.only(top: AppDimens.portalSpaceXs),
+            child: OutlinedButton(
+              onPressed: onLoadMore,
+              child: Text(strings.loadMorePrograms),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _Option extends StatelessWidget {

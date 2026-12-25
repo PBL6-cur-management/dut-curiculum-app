@@ -37,15 +37,23 @@ class AuthRepositoryImpl implements AuthRepository {
       roleNames: const ['Sinh viên dDUT'],
     );
     final file = await _sessionFile();
-    await file.writeAsString(
-      jsonEncode({
-        'id': user.id,
-        'username': user.username,
-        'userCode': user.userCode,
-        'fullName': user.fullName,
-        'email': user.email,
-      }),
+    final tempFile = File(
+      '${file.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
     );
+    final payload = jsonEncode({
+      'id': user.id,
+      'username': user.username,
+      'userCode': user.userCode,
+      'fullName': user.fullName,
+      'email': user.email,
+    });
+    try {
+      await tempFile.writeAsString(payload, flush: true);
+      await tempFile.rename(file.path);
+    } catch (_) {
+      await _deleteFileBestEffort(tempFile);
+      rethrow;
+    }
     return user;
   }
 
@@ -55,27 +63,49 @@ class AuthRepositoryImpl implements AuthRepository {
     if (!await file.exists()) {
       return null;
     }
-    final raw = await file.readAsString();
-    final decoded = jsonDecode(raw);
+    final Object? decoded;
+    try {
+      final raw = await file.readAsString();
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      await _deleteFileBestEffort(file);
+      return null;
+    }
     if (decoded is! Map<String, dynamic>) {
+      await _deleteFileBestEffort(file);
       return null;
     }
-    final username = decoded['username'] as String?;
-    final fullName = decoded['fullName'] as String?;
-    final userCode = decoded['userCode'] as String?;
-    final id = decoded['id'] as String?;
-    if (username == null || fullName == null || userCode == null || id == null) {
+    try {
+      final id = decoded['id'];
+      final username = decoded['username'];
+      final userCode = decoded['userCode'];
+      final fullName = decoded['fullName'];
+      final email = decoded['email'];
+      if (id is! String ||
+          id.trim().isEmpty ||
+          username is! String ||
+          username.trim().isEmpty ||
+          userCode is! String ||
+          userCode.trim().isEmpty ||
+          fullName is! String ||
+          fullName.trim().isEmpty ||
+          email is! String?) {
+        await _deleteFileBestEffort(file);
+        return null;
+      }
+      return SessionUser(
+        id: id,
+        username: username,
+        userCode: userCode,
+        fullName: fullName,
+        email: email,
+        mustChangePassword: false,
+        roleNames: const ['Sinh viên dDUT'],
+      );
+    } on TypeError {
+      await _deleteFileBestEffort(file);
       return null;
     }
-    return SessionUser(
-      id: id,
-      username: username,
-      userCode: userCode,
-      fullName: fullName,
-      email: decoded['email'] as String?,
-      mustChangePassword: false,
-      roleNames: const ['Sinh viên dDUT'],
-    );
   }
 
   @override
@@ -83,6 +113,16 @@ class AuthRepositoryImpl implements AuthRepository {
     final file = await _sessionFile();
     if (await file.exists()) {
       await file.delete();
+    }
+  }
+
+  Future<void> _deleteFileBestEffort(File file) async {
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } on FileSystemException {
+      // Best-effort cleanup of corrupt or temporary files.
     }
   }
 

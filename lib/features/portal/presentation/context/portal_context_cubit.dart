@@ -11,6 +11,8 @@ import 'portal_context_state.dart';
 class PortalContextCubit extends Cubit<PortalContextState> {
   PortalContextCubit(this._portal) : super(const PortalContextState());
 
+  static const int maxSearchLength = 100;
+
   final PortalUseCases _portal;
   int _revision = 0;
 
@@ -61,29 +63,113 @@ class PortalContextCubit extends Cubit<PortalContextState> {
     }
   }
 
-  Future<void> selectCohort(String? cohortCode) => _reloadPrograms(
-    cohortCode: cohortCode,
-    clearCohort: cohortCode == null,
-    semesterCode: state.selectedSemesterCode,
-    searchQuery: state.searchQuery,
-  );
+  Future<void> selectCohort(String? cohortCode) {
+    if (!state.isMetadataReady) return Future<void>.value();
+    return _reloadPrograms(
+      cohortCode: cohortCode,
+      clearCohort: cohortCode == null,
+      semesterCode: state.activeSemesterCode,
+      searchQuery: state.activeSearchQuery,
+    );
+  }
 
-  Future<void> selectSemester(String semesterCode) => _reloadPrograms(
-    cohortCode: state.selectedCohortCode,
-    clearCohort: state.selectedCohortCode == null,
-    semesterCode: semesterCode,
-    searchQuery: state.searchQuery,
-  );
+  Future<void> selectSemester(String semesterCode) {
+    if (!state.isMetadataReady) return Future<void>.value();
+    return _reloadPrograms(
+      cohortCode: state.activeCohortCode,
+      clearCohort: state.activeCohortCode == null,
+      semesterCode: semesterCode,
+      searchQuery: state.activeSearchQuery,
+    );
+  }
 
-  Future<void> searchPrograms(String query) => _reloadPrograms(
-    cohortCode: state.selectedCohortCode,
-    clearCohort: state.selectedCohortCode == null,
-    semesterCode: state.selectedSemesterCode,
-    searchQuery: query,
-  );
+  Future<void> searchPrograms(String query) {
+    if (!state.isMetadataReady) return Future<void>.value();
+    return _reloadPrograms(
+      cohortCode: state.activeCohortCode,
+      clearCohort: state.activeCohortCode == null,
+      semesterCode: state.activeSemesterCode,
+      searchQuery: _normalizeSearch(query),
+    );
+  }
+
+  Future<void> retryPrograms() {
+    if (!state.isMetadataReady) {
+      return load();
+    }
+    if (state.hasPendingFilter) {
+      return _reloadPrograms(
+        cohortCode: state.pendingCohortCode,
+        clearCohort: state.pendingCohortCode == null,
+        semesterCode: state.pendingSemesterCode,
+        searchQuery: state.pendingSearchQuery ?? state.searchQuery,
+      );
+    }
+    if (state.programsErrorMessage != null && state.hasMorePrograms) {
+      return loadMorePrograms();
+    }
+    return _reloadPrograms(
+      cohortCode: state.selectedCohortCode,
+      clearCohort: state.selectedCohortCode == null,
+      semesterCode: state.selectedSemesterCode,
+      searchQuery: state.searchQuery,
+    );
+  }
+
+  Future<void> loadMorePrograms() async {
+    if (!state.isMetadataReady ||
+        state.isLoadingPrograms ||
+        state.isLoadingMorePrograms ||
+        state.hasPendingFilter ||
+        !state.hasMorePrograms) {
+      return;
+    }
+    final revision = ++_revision;
+    final nextPage = state.currentPage + 1;
+    emit(
+      state.copyWith(isLoadingMorePrograms: true, clearProgramsError: true),
+    );
+    try {
+      final page = await _portal.programs(
+        cohortCode: state.selectedCohortCode,
+        semesterCode: state.selectedSemesterCode,
+        search: state.searchQuery,
+        page: nextPage,
+      );
+      if (isClosed || revision != _revision) return;
+      final existingCodes = state.programs.map((p) => p.programCode).toSet();
+      final merged = <PortalProgram>[
+        ...state.programs,
+        for (final item in page.items)
+          if (existingCodes.add(item.programCode)) item,
+      ];
+      emit(
+        state.copyWith(
+          isLoadingMorePrograms: false,
+          programs: List.unmodifiable(merged),
+          totalPrograms: page.total,
+          currentPage: nextPage,
+          clearProgramsError: true,
+        ),
+      );
+    } catch (error) {
+      if (!isClosed && revision == _revision) {
+        emit(
+          state.copyWith(
+            isLoadingMorePrograms: false,
+            programsErrorMessage: error.toString(),
+          ),
+        );
+      }
+    }
+  }
 
   void selectProgram(String programCode) {
-    if (state.isLoading || state.isLoadingPrograms) return;
+    if (!state.isMetadataReady ||
+        state.isLoadingPrograms ||
+        state.hasPendingFilter) {
+      return;
+    }
     final exists = state.programs.any((p) => p.programCode == programCode);
     if (!exists) return;
     emit(
@@ -99,21 +185,26 @@ class PortalContextCubit extends Cubit<PortalContextState> {
   }) async {
     final revision = ++_revision;
     final previousProgramCode = state.selectedProgramCode;
+    final normalizedSearch = _normalizeSearch(searchQuery);
     emit(
       state.copyWith(
         isLoadingPrograms: true,
-        selectedCohortCode: cohortCode,
-        clearCohort: clearCohort,
-        selectedSemesterCode: semesterCode,
-        searchQuery: searchQuery,
+        isLoadingMorePrograms: false,
+        hasPendingFilter: true,
+        pendingCohortCode: cohortCode,
+        clearPendingCohort: clearCohort,
+        pendingSemesterCode: semesterCode,
+        clearPendingSemester: semesterCode == null,
+        pendingSearchQuery: normalizedSearch,
         clearError: true,
+        clearProgramsError: true,
       ),
     );
     try {
       final page = await _portal.programs(
         cohortCode: cohortCode,
         semesterCode: semesterCode,
-        search: searchQuery,
+        search: normalizedSearch,
       );
       if (isClosed || revision != _revision) return;
       final chosen = _pickPreferredProgram(page.items, previousProgramCode);
@@ -121,11 +212,20 @@ class PortalContextCubit extends Cubit<PortalContextState> {
         state.copyWith(
           isLoading: false,
           isLoadingPrograms: false,
+          isLoadingMorePrograms: false,
           programs: List.unmodifiable(page.items),
           totalPrograms: page.total,
+          currentPage: 1,
+          selectedCohortCode: cohortCode,
+          clearCohort: clearCohort,
+          selectedSemesterCode: semesterCode,
+          clearSemester: semesterCode == null,
           selectedProgramCode: chosen?.programCode,
           clearProgram: chosen == null,
+          searchQuery: normalizedSearch,
+          clearPendingFilter: true,
           clearError: true,
+          clearProgramsError: true,
         ),
       );
     } catch (error) {
@@ -134,12 +234,16 @@ class PortalContextCubit extends Cubit<PortalContextState> {
           state.copyWith(
             isLoading: false,
             isLoadingPrograms: false,
-            errorMessage: error.toString(),
+            isLoadingMorePrograms: false,
+            programsErrorMessage: error.toString(),
           ),
         );
       }
     }
   }
+
+  static String _normalizeSearch(String query) =>
+      query.length > maxSearchLength ? query.substring(0, maxSearchLength) : query;
 
   static PortalProgram? _pickPreferredProgram(
     List<PortalProgram> items,

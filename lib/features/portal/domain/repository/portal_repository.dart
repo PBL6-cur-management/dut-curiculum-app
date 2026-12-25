@@ -14,6 +14,7 @@ abstract class PortalRepository {
     String? cohortCode,
     String? semesterCode,
     String? search,
+    int page = 1,
   });
   Future<Curriculum> curriculum(PortalContext context);
   Future<List<Plo>> plos(PortalContext context);
@@ -27,6 +28,7 @@ abstract class PortalRepository {
     String courseCode,
     SyllabusAttachment attachment, {
     String? trackCode,
+    int? revisionNumber,
     void Function(int received, int total)? onProgress,
   });
 }

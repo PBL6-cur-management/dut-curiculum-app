@@ -1758,6 +1758,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bắt buộc: {compulsory} TC · Tự chọn: {elective} TC'**
   String compulsoryAndElectiveSummary(String compulsory, String elective);
+
+  /// No description provided for @pblHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'PBL'**
+  String get pblHours;
+
+  /// No description provided for @internshipHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực tập'**
+  String get internshipHours;
+
+  /// No description provided for @projectHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồ án'**
+  String get projectHours;
+
+  /// No description provided for @primaryLecturer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảng viên phụ trách chính'**
+  String get primaryLecturer;
+
+  /// No description provided for @loadMorePrograms.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thêm chương trình'**
+  String get loadMorePrograms;
+
+  /// No description provided for @rateLimitedWithRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống đang bận, vui lòng thử lại sau {seconds} giây.'**
+  String rateLimitedWithRetry(int seconds);
+
+  /// No description provided for @rateLimitedGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống đang bận, vui lòng thử lại sau.'**
+  String get rateLimitedGeneric;
+
+  /// No description provided for @invalidApiBaseUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ máy chủ API_BASE_URL không hợp lệ.'**
+  String get invalidApiBaseUrl;
+
+  /// No description provided for @startupErrorWithReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể khởi động ứng dụng: {reason}'**
+  String startupErrorWithReason(String reason);
+
+  /// No description provided for @electiveGroupMinCredits.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối thiểu {credits} TC'**
+  String electiveGroupMinCredits(String credits);
+
+  /// No description provided for @electiveGroupMinCourses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối thiểu {count} học phần'**
+  String electiveGroupMinCourses(int count);
+
+  /// No description provided for @electiveGroupRequirement.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu nhóm: {requirement}'**
+  String electiveGroupRequirement(String requirement);
 }
 
 class _AppLocalizationsDelegate

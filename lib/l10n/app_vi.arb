@@ -312,5 +312,22 @@
   "htDaLabel": "Học trước ĐA",
   "tqDaLabel": "Tiên quyết ĐA",
   "compulsoryAndElectiveSummary": "Bắt buộc: {compulsory} TC · Tự chọn: {elective} TC",
-  "@compulsoryAndElectiveSummary": {"placeholders": {"compulsory": {"type": "String"}, "elective": {"type": "String"}}}
+  "@compulsoryAndElectiveSummary": {"placeholders": {"compulsory": {"type": "String"}, "elective": {"type": "String"}}},
+  "pblHours": "PBL",
+  "internshipHours": "Thực tập",
+  "projectHours": "Đồ án",
+  "primaryLecturer": "Giảng viên phụ trách chính",
+  "loadMorePrograms": "Tải thêm chương trình",
+  "rateLimitedWithRetry": "Hệ thống đang bận, vui lòng thử lại sau {seconds} giây.",
+  "@rateLimitedWithRetry": {"placeholders": {"seconds": {"type": "int"}}},
+  "rateLimitedGeneric": "Hệ thống đang bận, vui lòng thử lại sau.",
+  "invalidApiBaseUrl": "Địa chỉ máy chủ API_BASE_URL không hợp lệ.",
+  "startupErrorWithReason": "Không thể khởi động ứng dụng: {reason}",
+  "@startupErrorWithReason": {"placeholders": {"reason": {"type": "String"}}},
+  "electiveGroupMinCredits": "Tối thiểu {credits} TC",
+  "@electiveGroupMinCredits": {"placeholders": {"credits": {"type": "String"}}},
+  "electiveGroupMinCourses": "Tối thiểu {count} học phần",
+  "@electiveGroupMinCourses": {"placeholders": {"count": {"type": "int"}}},
+  "electiveGroupRequirement": "Yêu cầu nhóm: {requirement}",
+  "@electiveGroupRequirement": {"placeholders": {"requirement": {"type": "String"}}}
 }

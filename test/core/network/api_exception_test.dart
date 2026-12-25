@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dut_curriculum_app/core/network/api_exception.dart';
 
 void main() {
-  ApiException failure(Object? body, {int? status = 400}) {
+  ApiException failure(
+    Object? body, {
+    int? status = 400,
+    Map<String, List<String>>? headers,
+  }) {
     final request = RequestOptions(path: '/synthetic');
     return ApiException.fromDio(
       DioException(
@@ -15,6 +19,7 @@ void main() {
                 requestOptions: request,
                 statusCode: status,
                 data: body,
+                headers: headers == null ? null : Headers.fromMap(headers),
               ),
       ),
       networkMessage: 'Mất kết nối',
@@ -55,5 +60,28 @@ void main() {
       }).isPasswordChangeRequired,
       isTrue,
     );
+  });
+
+  test('429 with Retry-After seconds produces friendly Vietnamese message', () {
+    final error = failure(
+      {'code': 'TOO_MANY_REQUESTS', 'message': 'Too Many Requests'},
+      status: 429,
+      headers: {
+        'retry-after': ['45'],
+      },
+    );
+    expect(error.isRateLimited, isTrue);
+    expect(error.retryAfterSeconds, 45);
+    expect(
+      error.message,
+      'Hệ thống đang bận, vui lòng thử lại sau 45 giây.',
+    );
+  });
+
+  test('429 without Retry-After and without body message uses fallback', () {
+    final error = failure(null, status: 429);
+    expect(error.isRateLimited, isTrue);
+    expect(error.retryAfterSeconds, isNull);
+    expect(error.message, 'Hệ thống đang bận, vui lòng thử lại sau.');
   });
 }

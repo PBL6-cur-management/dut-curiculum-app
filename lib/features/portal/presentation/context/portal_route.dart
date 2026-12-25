@@ -23,6 +23,7 @@ class PortalRoute extends StatelessWidget {
           final strings = AppLocalizations.of(context);
           final portal = state.context;
           if (!state.isLoading &&
+              !state.isLoadingPrograms &&
               state.errorMessage == null &&
               state.semesters.isNotEmpty &&
               portal != null) {
@@ -36,7 +37,7 @@ class PortalRoute extends StatelessWidget {
           return PortalPage(
             title: strings.curriculum,
             onBack: onBack ?? () => context.go(RoutePaths.curriculum),
-            body: state.isLoading
+            body: (state.isLoading || state.isLoadingPrograms)
                 ? const LoadingSkeleton()
                 : PortalStatePanel(
                     message: message,

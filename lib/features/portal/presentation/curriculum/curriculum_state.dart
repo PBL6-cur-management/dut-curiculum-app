@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../domain/model/curriculum.dart';
 import '../../domain/model/curriculum_course.dart';
 import '../../domain/model/curriculum_term.dart';
+import '../../domain/model/curriculum_track.dart';
 
 enum CurriculumCourseFilter { compulsory, elective, withSyllabus }
 
@@ -38,15 +39,37 @@ class CurriculumState extends Equatable {
     errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
   );
 
+  CurriculumTrack? get selectedTrack {
+    final code = trackCode;
+    if (code == null) return null;
+    for (final track in data?.tracks ?? const <CurriculumTrack>[]) {
+      if (track.code == code) return track;
+    }
+    return null;
+  }
+
   List<CurriculumTerm> get terms => [
     for (final term in data?.terms ?? const <CurriculumTerm>[])
       if (term.courses.any(_matches))
         CurriculumTerm(
           plannedSemester: term.plannedSemester,
-          credits: term.credits,
+          credits: _compulsoryCreditsForTerm(term),
           courses: List.unmodifiable(term.courses.where(_matches)),
         ),
   ];
+
+  String _compulsoryCreditsForTerm(CurriculumTerm term) {
+    var total = 0.0;
+    for (final course in term.courses) {
+      if (_inTrack(course) && !course.isElective) {
+        total += double.tryParse(course.credits) ?? 0;
+      }
+    }
+    if (total == total.truncate()) {
+      return total.toInt().toString();
+    }
+    return total.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  }
 
   bool _matches(CurriculumCourse course) =>
       _inTrack(course) && _matchesFilter(course, filter);

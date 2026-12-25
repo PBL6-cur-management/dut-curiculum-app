@@ -1,9 +1,11 @@
 abstract final class ApiConfig {
-  static const baseUrl = String.fromEnvironment(
+  static const rawBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://ctdt.oguri-lab.io.vn/api',
   );
-  static const apiKey = String.fromEnvironment('DDUT_API_KEY');
+  static const rawApiKey = String.fromEnvironment('DDUT_API_KEY');
+  static String get baseUrl => rawBaseUrl.trim();
+  static String get apiKey => rawApiKey.trim();
   static const apiKeyHeader = 'x-api-key';
   static const connectTimeout = Duration(seconds: 15);
   static const receiveTimeout = Duration(seconds: 30);

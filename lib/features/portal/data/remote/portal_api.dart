@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:dut_curriculum_app/l10n/app_localizations.dart';
@@ -40,9 +42,17 @@ class PortalApi {
       String? semesterCode,
       List<PortalProgram> items,
       int total,
+      int page,
+      int pageSize,
     })
   >
-  programs({String? cohortCode, String? semesterCode, String? search}) => _get(
+  programs({
+    String? cohortCode,
+    String? semesterCode,
+    String? search,
+    int page = 1,
+    int pageSize = ApiConfig.programCatalogPageSize,
+  }) => _get(
     ApiPaths.v1Programs,
     (body) => DdutV1Parsers.parseProgramCatalog(_object(body)),
     query: {
@@ -51,8 +61,8 @@ class PortalApi {
       if (semesterCode != null && semesterCode.trim().isNotEmpty)
         'semesterCode': semesterCode.trim(),
       if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
-      'page': 1,
-      'pageSize': ApiConfig.programCatalogPageSize,
+      'page': page,
+      'pageSize': pageSize,
     },
   );
 
@@ -77,22 +87,41 @@ class PortalApi {
     String courseCode,
     SyllabusAttachment attachment, {
     String? trackCode,
+    int? revisionNumber,
     void Function(int received, int total)? onProgress,
   }) async {
-    final cacheKey =
-        '${context.programCode}-${context.versionNumber}-$courseCode';
-    final path = await _cache.pathFor(cacheKey, attachment.fileName);
+    final normalizedTrack = trackCode?.trim();
+    final cacheKeyParts = <String>[
+      context.programCode,
+      context.versionNumber,
+      courseCode,
+      if (normalizedTrack != null && normalizedTrack.isNotEmpty)
+        normalizedTrack,
+      if (revisionNumber != null) 'r$revisionNumber',
+    ];
+    final targetPath = await _cache.pathFor(
+      cacheKeyParts.join('-'),
+      attachment.fileName,
+    );
+    final tempPath =
+        '$targetPath.${DateTime.now().microsecondsSinceEpoch}.tmp';
+    final tempFile = File(tempPath);
     try {
       await _dio.download(
         ApiPaths.v1SyllabusAttachment(courseCode, attachment.fileName),
-        path,
+        tempPath,
         queryParameters: _syllabusQuery(context, trackCode: trackCode),
         onReceiveProgress: onProgress,
         deleteOnError: true,
       );
-      return path;
+      await tempFile.rename(targetPath);
+      return targetPath;
     } on DioException catch (error) {
-      throw ApiException.fromDio(error, networkMessage: _strings.networkError);
+      await _deleteIfExists(tempFile);
+      throw _apiException(error);
+    } catch (_) {
+      await _deleteIfExists(tempFile);
+      rethrow;
     }
   }
 
@@ -115,11 +144,28 @@ class PortalApi {
       final response = await _dio.get<Object?>(path, queryParameters: query);
       return decode(response.data);
     } on DioException catch (error) {
-      throw ApiException.fromDio(error, networkMessage: _strings.networkError);
+      throw _apiException(error);
     } on ContractException catch (error) {
       throw ContractException(_strings.invalidResponse(error.message));
     } on FormatException catch (error) {
       throw ContractException(_strings.invalidResponse(error.toString()));
+    }
+  }
+
+  ApiException _apiException(DioException error) => ApiException.fromDio(
+    error,
+    networkMessage: _strings.networkError,
+    rateLimitMessage: _strings.rateLimitedWithRetry,
+    genericRateLimitMessage: _strings.rateLimitedGeneric,
+  );
+
+  Future<void> _deleteIfExists(File file) async {
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } on FileSystemException {
+      // Best-effort temp file cleanup.
     }
   }
 

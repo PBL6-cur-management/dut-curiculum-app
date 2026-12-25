@@ -24,10 +24,12 @@ class PortalUseCases {
     String? cohortCode,
     String? semesterCode,
     String? search,
+    int page = 1,
   }) => _repository.programs(
     cohortCode: cohortCode,
     semesterCode: semesterCode,
     search: search,
+    page: page,
   );
 
   Future<Curriculum> curriculum(PortalContext context) =>
@@ -46,12 +48,14 @@ class PortalUseCases {
     String courseCode,
     SyllabusAttachment attachment, {
     String? trackCode,
+    int? revisionNumber,
     void Function(int received, int total)? onProgress,
   }) => _repository.downloadAttachment(
     context,
     courseCode,
     attachment,
     trackCode: trackCode,
+    revisionNumber: revisionNumber,
     onProgress: onProgress,
   );
 }

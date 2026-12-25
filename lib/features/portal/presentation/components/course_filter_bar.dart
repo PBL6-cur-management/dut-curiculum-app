@@ -9,11 +9,13 @@ class CourseFilterBar extends StatelessWidget {
     required this.items,
     required this.selectedId,
     required this.onSelected,
+    this.enabled = true,
   });
 
   final List<({String? id, String label})> items;
   final String? selectedId;
   final ValueChanged<String?> onSelected;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -40,7 +42,7 @@ class CourseFilterBar extends StatelessWidget {
                 ),
               ),
               selected: item.id == selectedId,
-              onSelected: (_) => onSelected(item.id),
+              onSelected: enabled ? (_) => onSelected(item.id) : null,
             ),
           ),
       ],

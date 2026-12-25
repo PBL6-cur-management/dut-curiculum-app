@@ -24,7 +24,11 @@
     "otherContent": null,
     "timeAllocation": {
       "theory": 30,
-      "practice": 15
+      "pbl": "15 tiết",
+      "practice": 15,
+      "internship": "10 giờ",
+      "project": "20 giờ",
+      "selfStudy": "90 giờ"
     },
     "lecturers": [
       {
@@ -32,6 +36,12 @@
         "email": "nva@dut.udn.vn",
         "department": "Khoa Công nghệ Thông tin",
         "isPrimary": true
+      },
+      {
+        "fullName": "ThS. Trần Thị B",
+        "email": "ttb@dut.udn.vn",
+        "department": "Khoa Công nghệ Thông tin",
+        "isPrimary": false
       }
     ],
     "clos": [
@@ -43,7 +53,7 @@
     "weeks": [
       {
         "weekLabel": "Tuần 1",
-        "content": "Tổng quan ngôn ngữ lập trình."
+        "content": "<p>Tổng quan ngôn ngữ lập trình.</p>"
       }
     ],
     "assessments": [
